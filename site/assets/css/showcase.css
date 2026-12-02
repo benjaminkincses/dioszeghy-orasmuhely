@@ -1,10 +1,10 @@
-.watch-study {background:#142532;color:#f6f3ed;scroll-margin-block-start:5rem;}
-.watch-study__inner {max-width:81rem;padding:clamp(3rem,6.5vw,6.5rem) clamp(1.25rem,5vw,5rem);margin-inline:auto;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr);gap:clamp(2rem,7vw,7.5rem);align-items:center;}
-.watch-study__intro h2 {margin:0;color:#f6f3ed;font-family:Fraunces,Georgia,serif;font-size:clamp(2.4rem,4.6vw,4.75rem);font-weight:400;line-height:1.04;letter-spacing:-.045em;}
-.watch-study__intro p {margin:1rem 0 0;max-width:34ch;color:#d0d5d3;font-size:1.025rem;line-height:1.65;}
+.watch-study {background:var(--paper);color:var(--ink);scroll-margin-block-start:5rem;}
+.watch-study__inner {width:min(71rem,calc(100% - var(--gutter) * 2));padding-block:clamp(2.75rem,5vw,4.5rem);margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,7vw,7.5rem);align-items:center;}
+.watch-study__intro h2 {margin:0;color:var(--ink);font-family:Fraunces,Georgia,serif;font-size:clamp(2.1rem,3vw,3rem);font-weight:400;line-height:1.04;letter-spacing:-.045em;}
+.watch-study__intro p {margin:1rem 0 0;max-width:34ch;color:var(--muted);font-size:1.025rem;line-height:1.65;}
 .watch-study [hidden] {display:none!important;}
-.watch-study .watch-start {display:inline-flex;align-items:center;gap:.7em;min-height:3rem;padding:.7rem 1.15rem;border:1px solid #d6bd89;border-radius:.2rem;background:#e4c997;color:#192732;font:inherit;font-weight:600;cursor:pointer;margin-top:1.5rem;}
-.watch-study .watch-start:hover {background:#f2d9a8;}
+.watch-study .watch-start {display:inline-flex;align-items:center;gap:.7em;min-height:3rem;padding:.7rem 1.15rem;border:1px solid #8190a7;border-radius:.2rem;background:transparent;color:var(--navy);font:inherit;font-weight:600;cursor:pointer;margin-top:1.5rem;}
+.watch-study .watch-start:hover {background:#e8edf5;}
 .watch-start:disabled {opacity:.72;cursor:progress;}
 .watch-study .watch-message {font-size:.875rem;}
 .watch-study .watch-message:not(:has(span:not([hidden]))) {margin:0;}
@@ -15,7 +15,7 @@
 .watch-canvas {position:absolute;inset:0;}
 .watch-canvas canvas {cursor:grab;touch-action:pan-y!important;}
 .watch-canvas canvas:active {cursor:grabbing;}
-.watch-credit {display:flex;justify-content:space-between;align-items:baseline;gap:.3rem 1.3rem;flex-wrap:wrap;margin-top:.7rem;color:#c0c6c7;font:inherit;font-size:.81rem;line-height:1.6;}
+.watch-credit {display:flex;justify-content:space-between;align-items:baseline;gap:.3rem 1.3rem;flex-wrap:wrap;margin-top:.7rem;color:var(--muted);font:inherit;font-size:.81rem;line-height:1.6;}
 .watch-credit a {color:inherit;text-decoration:underline;text-underline-offset:.18em;}
 .watch-controls {padding:1rem 1.2rem;background:#213542;color:#fff;}
 .watch-controls :is(button,select) {border:1px solid #7d8c91;background:#172b38;color:#f6f3ed;padding:.4rem .8rem;min-height:2.75rem;border-radius:.18rem;font:inherit;font-size:.9rem;cursor:pointer;}
@@ -28,7 +28,7 @@
 .watch-settings input[type=range] {width:100%;margin:0;min-height:2.75rem;accent-color:#e4c997;cursor:ew-resize;}
 .watch-interaction {border-top:1px solid #50616b;padding-top:.45rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-size:.8rem;line-height:1.4;color:#cdd4d6;}
 .watch-interaction button {border:0;background:transparent;text-decoration:underline;text-underline-offset:.2em;flex:none;padding-inline:.15rem;}
-.watch-study :is(button,select,input,a,canvas):focus-visible {outline:3px solid #ecb952;outline-offset:3px;}
+.watch-study :is(button,select,input,a,canvas):focus-visible {outline:3px solid #4f87c4;outline-offset:3px;}
 .watch-study canvas:focus-visible {outline-offset:-4px;}
 @media (max-width:750px) {.watch-study__inner {grid-template-columns:1fr;gap:1.8rem;}.watch-study__intro h2 {font-size:clamp(2.3rem,7vw,3.8rem);}.watch-study__intro p {max-width:53ch;}}
 @media (max-width:500px) {.watch-study__stage {aspect-ratio:1.32;}.watch-study__stage img {object-fit:cover;}.watch-controls {padding:.85rem;}.watch-credit {display:block;}.watch-credit>span {display:block;}}

@@ -1,11 +1,10 @@
 .visit, .visit-enquiry { background: var(--paper); color: var(--ink); }
-.visit { padding-block: clamp(4rem, 8vw, 8rem) clamp(2.5rem, 5vw, 5rem); }
+.visit { border-top: 1px solid var(--line); padding-block: clamp(2.5rem, 5vw, 5rem) 2rem; }
 .visit-layout { display: grid; grid-template-columns: minmax(0, .79fr) minmax(0, 1fr); align-items: center; gap: clamp(2.5rem, 7vw, 7rem); }
 .visit-portrait { margin: 0; overflow: hidden; background: #19304a; }
 .visit-portrait picture, .visit-portrait img { display: block; width: 100%; }
-.visit-portrait img { height: clamp(23rem, 38vw, 33rem); object-fit: cover; object-position: 50% 49%; }
+.visit-portrait img { height: clamp(19rem, 31vw, 26rem); object-fit: cover; object-position: 50% 49%; }
 .visit-portrait, .visit-content, .visit-info > *, .visit-compose > * { min-width: 0; }
-.visit-content .eyebrow { margin-top: 0; }
 .visit-content .section-title { margin: .65rem 0 1.15rem; }
 .visit-intro, .visit-compose-intro p { margin: 0; color: var(--muted); line-height: 1.65; max-width: 54ch; }
 .visit-info { display: grid; grid-template-columns: 1fr 1.26fr; gap: 1.5rem; border-block: 1px solid #cbc9bf; margin: clamp(1.5rem, 3vw, 2.45rem) 0 1.15rem; padding-block: 1.3rem; }
@@ -13,13 +12,13 @@
 .visit-info address, .visit-info p { margin: 0; font-style: normal; font-size: 1rem; line-height: 1.5; }
 .visit-hours { font-variant-numeric: tabular-nums; }
 .visit-info .visit-weekend { margin-top: .3rem; color: var(--muted); font-size: .92rem; }
-.visit-inline, .visit-email, .visit-copy { color: inherit; text-decoration: underline; text-underline-offset: .24em; text-decoration-color: #9c8565; }
+.visit-inline, .visit-email, .visit-copy { color: inherit; text-decoration: underline; text-underline-offset: .24em; text-decoration-color: #7385a0; }
 .visit-inline { display: inline-block; font-size: .95rem; font-weight: 600; padding-block: .5rem; }
 .visit-reach { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.3rem; }
 .visit-phone { font-weight: 600; font-variant-numeric: tabular-nums; color: inherit; text-decoration: none; }
 .visit-email { overflow-wrap: anywhere; font-size: .95rem; padding-block: .4rem; }
 .visit-inline:hover, .visit-email:hover, .visit-copy:hover, .visit-phone:hover { text-decoration: underline; text-decoration-color: currentColor; text-underline-offset: .24em; }
-.visit-enquiry { padding-bottom: clamp(3rem, 6vw, 6rem); }
+.visit-enquiry { padding-bottom: clamp(2.75rem, 5vw, 4rem); }
 .visit-slip { border-block: 1px solid #bcbdb3; }
 .visit-slip summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; padding: 1.5rem 0; list-style: none; }
 .visit-slip summary::-webkit-details-marker { display: none; }
