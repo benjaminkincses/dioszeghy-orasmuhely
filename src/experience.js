@@ -1,6 +1,7 @@
 /* Diószeghy Órásműhely — 3D experience (Three.js r170, bundled locally).
-   Hero: studio chronograph with material variants, cinematic presets, dust.
-   Anatomy: interactive exploded view with labels and guided playback. */
+   Hero: a chronograph photographed on warm paper, material variants, three views.
+   Anatomy: interactive exploded view with numbered labels and guided playback.
+   Both stages are transparent: the paper and its hairlines are CSS. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -185,39 +186,6 @@ function addKeyboardOrbit(camera, controls, canvas, onNudge) {
     if (onNudge) onNudge();
   });
 }
-function radialTexture(inner, outer) {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  if (!g) return null; // no 2D canvas: callers fall back to plain materials
-  const grad = g.createRadialGradient(128, 128, 8, 128, 128, 128);
-  grad.addColorStop(0, inner);
-  grad.addColorStop(1, outer);
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 256, 256);
-  return new THREE.CanvasTexture(c);
-}
-function makeDust(count) {
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    positions[i * 3] = (Math.random() - .5) * 18;
-    positions[i * 3 + 1] = Math.random() * 8;
-    positions[i * 3 + 2] = (Math.random() - .5) * 12 - 1;
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const mat = new THREE.PointsMaterial({
-    color: 0xa9c6ff,
-    size: 0.026,
-    transparent: true,
-    opacity: 0.42,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    sizeAttenuation: true
-  });
-  return new THREE.Points(geo, mat);
-}
-
 /* --------------------------------- hero ---------------------------------- */
 let heroStarted = false;
 let currentVariant = (typeof window.__dioVariant === 'number') ? window.__dioVariant : 1;
@@ -231,9 +199,7 @@ async function initHero() {
   try {
     const mobile = smallScreen();
     const renderer = baseRenderer(heroStage, mobile ? 1.4 : 1.7);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.04;
     renderer.domElement.setAttribute('aria-label', document.documentElement.lang === 'en'
       ? 'Interactive 3D gold chronograph wristwatch. Drag to rotate, use arrow keys, or choose a view.'
       : 'Interaktív 3D arany kronográf karóra. Forgassa húzással, a nyílbillentyűkkel, vagy válasszon nézetet.');
@@ -243,12 +209,12 @@ async function initHero() {
     if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
-    const camStart = new THREE.Vector3(2.79, 3.95, 20.06);
-    const camEnd = new THREE.Vector3(2.18, 3.44, 13.29);
+    const camStart = new THREE.Vector3(2.62, 3.74, 18.1);
+    const camEnd = new THREE.Vector3(1.92, 3.28, 11.72);
     camera.position.copy(camStart);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.8, 2.3, -1.8);
+    controls.target.set(0.55, 2.22, -1.8);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
@@ -259,60 +225,40 @@ async function initHero() {
     controls.minAzimuthAngle = -1.2;
     controls.maxAzimuthAngle = 1.2;
 
-    const table = new THREE.Mesh(
-      new THREE.CircleGeometry(17, 72),
-      new THREE.MeshStandardMaterial({ color: 0x061838, roughness: 0.3, metalness: 0.42, envMapIntensity: 0.5 })
+    // the sheet is CSS paper: only the shadow the watch casts is rendered
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(48, 48),
+      new THREE.ShadowMaterial({ opacity: 0.17 })
     );
-    table.rotation.x = -Math.PI / 2;
-    table.position.set(0, 0, -1.5);
-    table.receiveShadow = true;
-    scene.add(table);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.set(0, -0.005, -1.2);
+    ground.receiveShadow = true;
+    scene.add(ground);
 
-    const poolTex = radialTexture('rgba(70,140,255,0.30)', 'rgba(70,140,255,0)');
-    if (poolTex) {
-      const pool = new THREE.Mesh(
-        new THREE.PlaneGeometry(17, 17),
-        new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
-      );
-      pool.rotation.x = -Math.PI / 2;
-      pool.position.set(0, 0.012, -1.5);
-      scene.add(pool);
-    }
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    const blobTex = radialTexture('rgba(0,0,0,0.62)', 'rgba(0,0,0,0)');
-    if (blobTex) {
-      const blob = new THREE.Mesh(
-        new THREE.PlaneGeometry(8.5, 6),
-        new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })
-      );
-      blob.rotation.x = -Math.PI / 2;
-      blob.position.set(0, 0.02, -1.7);
-      scene.add(blob);
-    }
-
-    const key = new THREE.DirectionalLight(0xfff0d4, 2.55);
-    key.position.set(6, 11, 7);
+    const key = new THREE.DirectionalLight(0xfff6e8, 2.25);
+    key.position.set(8, 15, 7);
     key.castShadow = true;
-    key.shadow.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048);
+    key.shadow.mapSize.set(1024, 1024);
     key.shadow.camera.left = -8;
     key.shadow.camera.right = 8;
     key.shadow.camera.top = 9;
-    key.shadow.camera.bottom = -4;
+    key.shadow.camera.bottom = -6;
     key.shadow.camera.near = 2;
-    key.shadow.camera.far = 32;
-    key.shadow.bias = -0.0004;
-    key.shadow.normalBias = 0.02;
+    key.shadow.camera.far = 40;
+    key.shadow.bias = -0.0006;
+    key.shadow.normalBias = 0.03;
+    key.shadow.radius = 11;
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x6fb2ff, 1.7);
-    rim.position.set(-7, 4, -8);
+    const fill = new THREE.DirectionalLight(0xe4ebfa, 0.7);
+    fill.position.set(-8, 5, 7);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xfff0d2, 1.05);
+    rim.position.set(-5, 7, -9);
     scene.add(rim);
-    const kicker = new THREE.DirectionalLight(0xdcbc77, 0.85);
-    kicker.position.set(-4, 2, 7);
-    scene.add(kicker);
-    scene.add(new THREE.AmbientLight(0x1c3566, 0.55));
-
-    const dust = makeDust(mobile ? 80 : 170);
-    scene.add(dust);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.42));
 
     const pivot = makePivot(gltf.scene);
     const holder = new THREE.Group();
@@ -380,7 +326,7 @@ async function initHero() {
     show('heroLoad', false);
 
     const views = {
-      whole: { p: camEnd, t: new THREE.Vector3(0.8, 2.3, -1.8) },
+      whole: { p: camEnd, t: new THREE.Vector3(0.55, 2.22, -1.8) },
       dial: { p: new THREE.Vector3(0.93, 5.05, 7.78), t: new THREE.Vector3(0.1, 2.9, -0.5) },
       strap: { p: new THREE.Vector3(-7.33, 5.72, 7.41), t: new THREE.Vector3(-0.6, 1.4, -2.2) }
     };
@@ -394,9 +340,7 @@ async function initHero() {
         controls.update();
       } else tweenCamera(v.p, v.t, 1500);
     };
-    let userPickedVariant = false;
-    let autoVariantClock = 0;
-    hero.applyVariant = index => { userPickedVariant = true; currentVariant = index; applyVariant(pivot, index); };
+    hero.applyVariant = index => { currentVariant = index; applyVariant(pivot, index); };
     document.addEventListener('dio-variant', e => hero.applyVariant(e.detail));
     document.addEventListener('dio-view', e => hero.goToView(e.detail));
 
@@ -434,24 +378,10 @@ async function initHero() {
         const t = clock.elapsedTime;
         const targetAmp = (!interacting && performance.now() > userHoldUntil) ? 1 : 0;
         amp += (targetAmp - amp) * (1 - Math.exp(-dt * 1.6));
-        pivot.rotation.y = baseRotY + Math.sin(t * 0.24) * 0.3 * amp;
-        pivot.rotation.x = baseRotX + Math.sin(t * 0.17) * 0.035 * amp;
-        // slow finish showreel until the visitor picks a variant themselves
-        if (!userPickedVariant && !interacting && performance.now() > userHoldUntil) {
-          autoVariantClock += dt;
-          if (autoVariantClock > 13) {
-            autoVariantClock = 0;
-            currentVariant = currentVariant === 1 ? 0 : 1;
-            applyVariant(pivot, currentVariant);
-            document.dispatchEvent(new CustomEvent('dio-variant-auto', { detail: currentVariant }));
-          }
-        } else if (interacting || userPickedVariant) {
-          autoVariantClock = 0;
-        }
-        dust.rotation.y = t * 0.018;
-        dust.position.y = Math.sin(t * 0.12) * 0.18;
-        key.position.x = 6 + px * 1.4;
-        key.position.y = 11 - py * 0.8;
+        pivot.rotation.y = baseRotY + Math.sin(t * 0.19) * 0.17 * amp;
+        pivot.rotation.x = baseRotX + Math.sin(t * 0.14) * 0.022 * amp;
+        key.position.x = 7 + px * 0.9;
+        key.position.y = 12 - py * 0.6;
         mixer.update(dt);
         controls.update();
         renderer.render(scene, camera);
@@ -475,7 +405,7 @@ async function initExploded() {
   try { gltf = await startWatchLoad(); } catch (e) { console.warn('watch.glb failed to load (anatomy)', e); showExpFallback(); return; }
   try {
     const renderer = baseRenderer(expStage, 1.5);
-    renderer.toneMappingExposure = 1.07;
+    renderer.toneMappingExposure = 1.02;
     renderer.domElement.setAttribute('aria-label', document.documentElement.lang === 'en'
       ? 'Interactive exploded watch. Drag to rotate, use arrow keys, or move the slider to separate the layers.'
       : 'Interaktív robbantott óra. Forgassa húzással, a nyílbillentyűkkel, vagy a csúszkával válassza szét a rétegeket.');
@@ -483,48 +413,51 @@ async function initExploded() {
     scene.environment = makeEnv(renderer);
     if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
 
-    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 120);
-    camera.position.set(1.6, 1.4, 14.2);
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 120);
+    camera.position.set(0.6, 1.5, 20.4);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(1.0, 0.2, -0.5);
+    controls.target.set(0.55, 0.0, -0.6);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
     controls.enableZoom = false;
     controls.rotateSpeed = 0.5;
-    controls.minPolarAngle = 0.95;
-    controls.maxPolarAngle = 1.95;
+    controls.minPolarAngle = 1.05;
+    controls.maxPolarAngle = 1.85;
     controls.minAzimuthAngle = -1.25;
     controls.maxAzimuthAngle = 1.25;
 
-    const key = new THREE.DirectionalLight(0xfff0d4, 2.1);
-    key.position.set(6, 10, 8);
+    const key = new THREE.DirectionalLight(0xfff6e8, 2.15);
+    key.position.set(6, 11, 8);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x6fb2ff, 1.5);
-    rim.position.set(-7, 3, -7);
+    const fill = new THREE.DirectionalLight(0xe4ebfa, 0.75);
+    fill.position.set(-8, 4, 7);
+    scene.add(fill);
+    const rim = new THREE.DirectionalLight(0xfff0d2, 1.1);
+    rim.position.set(-4, 6, -8);
     scene.add(rim);
-    const kicker = new THREE.DirectionalLight(0xdcbc77, 0.55);
-    kicker.position.set(-3, 1, 6);
-    scene.add(kicker);
-    scene.add(new THREE.AmbientLight(0x1c3566, 0.62));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.45));
 
     const clone = gltf.scene.clone(true);
     clone.traverse(o => { if (o.isMesh) o.castShadow = false; });
     const pivot = makePivot(clone);
-    pivot.rotation.set(0.14, -0.55, 0);
+    pivot.rotation.set(0.04, -0.1, 0);
     applyVariant(pivot, currentVariant);
     scene.add(pivot);
     pivot.updateMatrixWorld(true);
 
+    /* A parts diagram, not a pile: every group leaves the case along its own
+       direction in the dial plane, so the layers read from any angle. */
+    const v = (x, y, z) => ({ x: x, y: y, z: z });
     const PARTS = [
-      { key: 'glass', side: 'right', nodes: [['Glass Face', 3.0]] },
-      { key: 'bezel', side: 'left', nodes: [['Bezel Frame', 2.0]] },
-      { key: 'buttons', side: 'right', nodes: [['Button Metal', 1.3], ['Button Plastic', 1.3]] },
-      { key: 'hands', side: 'right', nodes: [['Hands', 1.15]] },
-      { key: 'dial', side: 'left', nodes: [['Watch Face', 0.5]] },
-      { key: 'back', side: 'left', nodes: [['Backplate Khronos', -1.3]] },
-      { key: 'band', side: 'left', nodes: [['Band Plastic', -2.0], ['Band Carbon Fiber', -2.0], ['Clasp DGG', -3.0]] }
+      { key: 'glass', side: 'right', nodes: [['Glass Face', v(4.4, 3.6, 0.6)]] },
+      { key: 'bezel', side: 'right', nodes: [['Bezel Frame', v(2.4, 1.2, 0.7)]] },
+      { key: 'buttons', side: 'right', nodes: [['Button Metal', v(4.7, -1.3, 0.5)], ['Button Plastic', v(4.7, -1.3, 0.5)]] },
+      { key: 'hands', side: 'right', nodes: [['Hands', v(1.3, 4.9, 0.8)]] },
+      { key: 'dial', side: 'left', nodes: [['Watch Face', v(-2.5, 3.5, 0.5)]] },
+      { key: 'back', side: 'left', nodes: [['Backplate Khronos', v(-5.6, 1.3, 0.4)]], spin: [Math.PI / 2, 0, 0] },
+      { key: 'band', side: 'left', nodes: [['Band Plastic', v(-1.9, -2.3, 0.3)], ['Band Carbon Fiber', v(-1.9, -2.3, 0.3)], ['Clasp DGG', v(-4.2, -1.6, 0.2)]] }
     ];
     const movers = [];
     PARTS.forEach(part => {
@@ -532,7 +465,8 @@ async function initExploded() {
       part.nodes.forEach(pair => {
         const node = findByName(clone, pair[0]);
         if (!node) return;
-        const item = { node, base: node.position.clone(), dist: pair[1] };
+        const item = { node, base: node.position.clone(), off: pair[1], q0: node.quaternion.clone(), q1: node.quaternion.clone() };
+        if (part.spin) item.q1.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(part.spin[0], part.spin[1], part.spin[2])));
         part.items.push(item);
         movers.push(item);
       });
@@ -540,9 +474,29 @@ async function initExploded() {
       if (anchorNode) {
         const c = new THREE.Box3().setFromObject(anchorNode).getCenter(new THREE.Vector3());
         part.anchorLocal = pivot.worldToLocal(c.clone());
-        part.anchorDist = part.nodes[0][1];
+        part.anchorOff = part.nodes[0][1];
       }
     });
+    /* the glass is transmissive; against bare paper it turns into a white
+       disc, so in the diagram it becomes a pale sheet you can see through */
+    const glassNode = findByName(clone, 'Glass Face');
+    if (glassNode) {
+      glassNode.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material.clone();
+        m.transparent = true;
+        m.opacity = 0.4;
+        m.depthWrite = false;
+        m.side = THREE.DoubleSide;
+        if ('transmission' in m) m.transmission = 0;
+        if ('metalness' in m) m.metalness = 0;
+        if ('roughness' in m) m.roughness = 0.05;
+        if (m.color) m.color.set(0xd7ddd6);
+        o.material = m;
+        o.renderOrder = 2;
+      });
+    }
+
     const missing = PARTS.filter(p => !p.items.length).map(p => p.key);
     if (missing.length) console.warn('Exploded view: parts not found:', missing.join(', '));
 
@@ -552,6 +506,7 @@ async function initExploded() {
     sizeTo(renderer, camera, expStage);
     addEventListener('resize', () => { sizeTo(renderer, camera, expStage); settleFrames = 0; }, { passive: true });
     show('expLoad', false);
+    show('expPoster', false);
 
     const range = document.getElementById('expRange');
     const labA = document.getElementById('labAssembled');
@@ -650,7 +605,9 @@ async function initExploded() {
         const elm = labelEls[part.key];
         if (!elm || !part.anchorLocal) return;
         v3.copy(part.anchorLocal);
-        v3.z += easeT * part.anchorDist;
+        v3.x += easeT * part.anchorOff.x;
+        v3.y += easeT * part.anchorOff.y;
+        v3.z += easeT * part.anchorOff.z;
         v3.applyMatrix4(pivot.matrixWorld);
         v3.project(camera);
         if (v3.z > 1 || v3.z < -1) { items.push({ part, elm, hidden: true }); return; }
@@ -725,8 +682,12 @@ async function initExploded() {
     function renderExp() {
       const easeT = shownT * shownT * (3 - 2 * shownT);
       movers.forEach(item => {
-        item.node.position.copy(item.base);
-        item.node.position.z += easeT * item.dist;
+        item.node.position.set(
+          item.base.x + easeT * item.off.x,
+          item.base.y + easeT * item.off.y,
+          item.base.z + easeT * item.off.z
+        );
+        item.node.quaternion.copy(item.q0).slerp(item.q1, easeT);
       });
       renderer.render(scene, camera);
       updateLabels(easeT);

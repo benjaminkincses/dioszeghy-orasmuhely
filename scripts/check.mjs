@@ -43,6 +43,14 @@ if (dupIds.length) fail(`duplicate ids: ${dupIds.join(', ')}`);
 
 /* --------------------------------------------------------------- CSS */
 const styleBlocks = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]);
+/* the page keeps its design system in an external sheet: read that too */
+const cssFiles = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)]
+  .map(m => m[1])
+  .filter(href => /^assets\//.test(href));
+for (const file of cssFiles) {
+  if (!existsSync(resolve(ROOT, 'site', file))) fail(`missing stylesheet: ${file}`);
+  else styleBlocks.push(read('site/' + file));
+}
 let cssMissing = 0;
 for (const css of styleBlocks) {
   const stripped = css.replace(/"[^"]*"/g, '""').replace(/'[^']*'/g, "''").replace(/\/\*[\s\S]*?\*\//g, '');
@@ -84,7 +92,8 @@ const dictStart = ui.indexOf('var I18N = ');
 const dictEnd = ui.indexOf('var HTML_KEYS');
 if (dictStart < 0 || dictEnd < 0) fail('cannot locate the I18N dictionary in src/ui.js');
 else {
-  const literal = ui.slice(dictStart + 'var I18N = '.length, dictEnd).replace(/;\s*$/, '');
+  const rawDict = ui.slice(dictStart + 'var I18N = '.length, dictEnd);
+  const literal = rawDict.slice(0, rawDict.lastIndexOf('}') + 1);
   let dict;
   try {
     dict = new Function(`return (${literal});`)();
@@ -94,11 +103,19 @@ else {
   if (dict) {
     const langs = Object.keys(dict);
     if (!langs.includes('hu') || !langs.includes('en')) fail(`expected hu+en dictionaries, found ${langs.join(', ')}`);
-    const used = [...new Set([...html.matchAll(/data-i18n="([^"]+)"/g)].map(m => m[1]))];
+    const used = [...new Set(['data-i18n', 'data-i18n-html', 'data-i18n-aria', 'data-i18n-ph']
+      .flatMap(attr => [...html.matchAll(new RegExp(attr + '="([^"]+)"', 'g'))].map(m => m[1])))];
     for (const lang of langs) {
       const missing = used.filter(k => !dict[lang][k]);
       if (missing.length) fail(`${lang}: missing ${missing.length} translations (${missing.slice(0, 6).join(', ')})`);
     }
+    // keys rendered as HTML must really contain markup, plain keys must not
+    const htmlKeys = [...html.matchAll(/data-i18n-html="([^"]+)"/g)].map(m => m[1]);
+    for (const k of htmlKeys) {
+      if (!/<[a-z]/.test(dict.hu[k] || '')) fail(`data-i18n-html used for plain text key: ${k}`);
+    }
+    const emDash = Object.entries(dict.hu).filter(([, v]) => /—/.test(v)).map(([k]) => k);
+    if (emDash.length) fail(`em dash in Hungarian copy: ${emDash.join(', ')}`);
     const hu = Object.keys(dict.hu || {}), en = Object.keys(dict.en || {});
     const drift = [...hu.filter(k => !en.includes(k)), ...en.filter(k => !hu.includes(k))];
     if (drift.length) fail(`translation keys out of sync: ${drift.slice(0, 6).join(', ')}`);

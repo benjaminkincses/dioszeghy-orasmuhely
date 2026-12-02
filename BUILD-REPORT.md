@@ -126,3 +126,39 @@ Verification in v3:
 
 Still owed (unchanged): a visual pass in a real browser, Péter's own workshop photos, and a
 form endpoint so the quote request sends without opening a mail client.
+
+## v4 — art direction pass
+
+The page was rebuilt around a printed-plate idea instead of a dark showroom: paper
+(`#f2ece0`), ink (`#191510`) and one blue accent, hairline rules, crop marks around
+the 3D plates, Instrument Serif for display type and IBM Plex for reading text.
+Everything is self-hosted; the page loads no third-party font, script or image at
+runtime.
+
+- **Hero.** The watch sits on a drawn plate with a soft contact shadow (PCF shadow
+  material, no baked gradient), and the same frame is baked to
+  `plate-render-1600.jpg/.webp` — used as the hero poster, the `og:image` and the
+  `preload` target, so the social card and the first paint are the same picture.
+- **Anatomy rebuilt as a parts plate.** The old "explode along the camera axis" turned
+  into a diagonal heap. The parts now fan out in the dial plane along their own
+  vectors (`{x,y,z}` per node) in front of a near-frontal camera, which reads as a
+  technical exploded view at 100 % and as the assembled watch at 0 %. Two model quirks
+  are handled: the transmissive glass would render as a white disc against bare paper,
+  so in the diagram it becomes a 40 % pale sheet, and the backplate (modelled flat on
+  its own axis) is slerped a quarter turn to face the viewer.
+- **The diagram has a still.** `anatomy-render-1600|800` is the same fan-out captured
+  from the scene, placed under the canvas: with WebGL or without it, the plate is
+  never blank. The seven-part legend underneath is translated, so the labels survive
+  a language switch even when the still is showing.
+- **Layout fixes.** The mobile anatomy controls overflowed to 400 px on a 390 px
+  viewport; they now wrap, the plate is 300 px tall on phones and the still is cropped
+  to the middle 60 % so every part stays visible. The hero's call button carries the
+  phone number on desktop and drops it on phones so the two buttons stay on one line.
+- **Copy.** The redundant "the opening status refreshes in Budapest time" note is gone;
+  the status line above the hours already says it.
+
+Verification in v4: `npm run check` green (179 strings, 2 languages); the jsdom harness
+runs the real 3D bundle with a WebGL surface (0 console errors, 24 478 draw calls,
+7 labels, slider at 100 %); a bilingual DOM test covers language switch, quote mailto,
+map injection, service pre-selection, menu state and JSON-LD; screenshots at 1440×1000
+and 390×844 confirm no horizontal overflow (`scrollWidth` 390) and no page errors.

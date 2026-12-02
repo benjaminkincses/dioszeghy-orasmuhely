@@ -26,18 +26,31 @@ Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhel
 
 ## Layout
 
-- `site/index.html` — the whole page: markup, styles and structured data.
+- `site/index.html` — the whole page: markup and structured data.
+- `site/assets/css/site.css` — the design system (paper/ink, hairlines, type scale).
+- `site/assets/fonts/` — 14 self-hosted woff2 files (Instrument Serif, IBM Plex Sans
+  and Mono, Latin + Latin-ext, 246 kB). No font CDN at runtime.
 - `site/assets/js/ui.js` — built bundle of `src/ui.js` (language, hours, form,
   reveals, map).
 - `site/assets/js/experience.js` — built bundle of `src/experience.js` (Three.js
   scene, bundled locally; the page needs no CDN).
 - `site/assets/watch.glb` — Khronos *Chronograph Watch* sample, meshopt
   compressed, four material variants (1.5 MB).
-- `site/assets/img/` — responsive JPG/WebP pairs for every photograph.
+- `site/assets/img/` — responsive JPG/WebP pairs for every photograph, plus the two
+  rendered plates: `plate-render-1600|800` (hero, also the social card) and
+  `anatomy-render-1600|800` (the exploded diagram used as the 3D fallback).
 - `src/` — the unbundled sources. Edit these, then run the build.
 - `scripts/check.mjs` — static pre-flight checks (`npm run check`).
 - `BRIEF.md` — the verified facts about the shop.
 - `assets/` — source material (shop photos, `reviews-google.md`).
+
+## Imagery
+
+The hero and the anatomy diagram are light-on-paper renders of the same GLB, captured
+from the running scene (reduced motion, overlays hidden), then cut to 1600/800 px
+JPG + WebP. Both stills sit *under* the live canvas: the 3D layer simply draws over
+them, so a slow GPU, a data-saver browser or a blocked script still shows the watch
+instead of an empty plate.
 
 ## Commands
 
