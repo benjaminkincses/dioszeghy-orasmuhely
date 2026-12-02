@@ -29,7 +29,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
     <link rel="preload" href="assets/fonts/fraunces-latin-var-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/site.css?v=8" />
-    <link rel="stylesheet" href="assets/css/visit.css?v=5" />
+    <link rel="stylesheet" href="assets/css/visit.css?v=6" />
     <link rel="stylesheet" href="assets/css/showcase.css?v=3" />
     <script type="application/ld+json">
       {
@@ -66,7 +66,7 @@
         ]
       }
     </script>
-    <script defer src="assets/js/ui.js?v=10"></script>
+    <script defer src="assets/js/ui.js?v=11"></script>
   </head>
   <body id="top">
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" focusable="false">
@@ -336,17 +336,25 @@
           </div>
         </div>
         <div class="wrap">
-          <div class="visit-map">
-            <div
-              class="visit-map-canvas"
-              id="visit-map-canvas"
-              aria-label="Térkép: Diószeghy Péter Órás, 1036 Budapest, Lajos utca 43."
-              data-en-aria="Map: Péter Diószeghy Watchmaker, 43 Lajos utca, 1036 Budapest"
-            ></div>
-            <button class="visit-map-cover" type="button">
-              <span data-en="Click to use the map">Kattintson a térkép használatához</span>
-            </button>
-          </div>
+          <figure class="visit-map">
+            <a
+              class="visit-map-link"
+              href="https://www.google.com/maps/place/Di%C3%B3szeghy+P%C3%A9ter+%C3%93r%C3%A1s/@47.528322,19.039046,17z/data=!4m8!3m7!1s0x4741d9565b118ae5:0xae04066f14e3f646!8m2!3d47.528322!4d19.039046!9m1!1b1!16s%2Fg%2F11c2y54095?entry=ttu"
+              rel="external"
+            >
+              <img
+                src="assets/img/map-shop.jpg"
+                width="2280"
+                height="720"
+                loading="lazy"
+                decoding="async"
+                alt="Térkép: Diószeghy Péter Órás, 1036 Budapest, Lajos utca 43."
+                data-en-alt="Map: Péter Diószeghy Watchmaker, 43 Lajos utca, 1036 Budapest"
+              />
+              <span class="visit-map-hint" data-en="Larger map on Google Maps">Nagyobb térkép a Google Térképen</span>
+            </a>
+            <figcaption class="visit-map-credit">© OpenStreetMap contributors</figcaption>
+          </figure>
         </div>
       </section>
       <section class="visit-enquiry" aria-labelledby="quote-title">
