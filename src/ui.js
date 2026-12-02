@@ -89,7 +89,7 @@
       antP2: 'Asztali, fali és ingaórák szerkezetének javítása és felújítása a műhely különlegessége: az eredeti jelleg megőrzése, hiányzó alkatrészek pótlása, és egy szerkezet, amelyik újra évtizedekre tervez.',
       antQuoteSrc: 'Gábor Fancsikai · Google-értékelés',
       antCta: 'Kérdezzen rá telefonon',
-      plate3: 'III. tábla', plate3Text: 'Asztali óra szerkezete', plate3Note: 'Illusztráció',
+      plate3: 'Műhely', plate3Text: 'Asztali óra szerkezete', plate3Note: 'Illusztráció',
 
       shopH2: 'Egy mester, egy műhely, <span class="em">egy kék ajtó</span>.',
       abP1: 'A Lajos utca 43. kék ajtaja mögött Diószeghy Péter órásmester dolgozik. Itt nincs futószalag és nincs sorban állás egy pultnál: minden órát maga a mester vizsgál át, javít meg és ad át személyesen.',
@@ -98,7 +98,7 @@
       kAddr: 'Cím', kPhone: 'Telefon', kHours: 'Nyitvatartás',
       kHoursVal: 'H–P 10:00–12:30, 13:30–17:00',
       doorLine: 'Keresse a kék ajtót',
-      plate4: 'IV. tábla', plate4Text: 'A kék ajtó', plate4Note: 'Fotó: Google Maps',
+      plate4: 'Homlokzat', plate4Text: 'A kék ajtó', plate4Note: 'Fotó: Google Maps',
 
       hoursCap: 'Nyitvatartás · Budapest idő szerint',
       dMon: 'Hétfő', dTue: 'Kedd', dWed: 'Szerda', dThu: 'Csütörtök', dFri: 'Péntek',
@@ -146,7 +146,7 @@
 
       footContactH: 'Kapcsolat', footNavH: 'Oldaltérkép', footHoursH: 'Nyitvatartás',
       footSample: 'Bemutató változat', footTop: 'Vissza a tetejére ↑',
-      fine: 'A 3D modell a Khronos <em>Chronograph Watch</em> mintája (© Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). A makró- és műhelyfotók, valamint a nyitó kép illusztrációk. A vélemények a Google nyilvános felületéről származnak, szó szerinti idézetben. Betűtípus: IBM Plex és Instrument Serif.'
+      fine: 'A 3D modell a Khronos <em>Chronograph Watch</em> mintája (© Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). A makró- és műhelyfotók, valamint a nyitó kép illusztrációk. A vélemények a Google nyilvános felületéről származnak, szó szerinti idézetben. Betűtípus: Fraunces, Schibsted Grotesk és DM Mono (OFL).'
     },
 
     en: {
@@ -234,7 +234,7 @@
       antP2: 'Repair and restoration of table, wall and pendulum clock movements is a speciality of the workshop: keeping the original character, replacing missing parts, and building a movement ready for decades more.',
       antQuoteSrc: 'Gábor Fancsikai · Google review',
       antCta: 'Ask about it by phone',
-      plate3: 'Plate III', plate3Text: 'Table clock movement', plate3Note: 'Illustration',
+      plate3: 'Bench', plate3Text: 'Table clock movement', plate3Note: 'Illustration',
 
       shopH2: 'One master, one workshop, <span class="em">one blue door</span>.',
       abP1: 'Behind the blue door at 43 Lajos Street, master watchmaker Péter Diószeghy works at his bench. No assembly line and no queue at a counter: the master inspects, repairs and hands back every watch himself.',
@@ -243,7 +243,7 @@
       kAddr: 'Address', kPhone: 'Phone', kHours: 'Opening hours',
       kHoursVal: 'Mon–Fri 10:00–12:30, 13:30–17:00',
       doorLine: 'Look for the blue door',
-      plate4: 'Plate IV', plate4Text: 'The blue door', plate4Note: 'Photo: Google Maps',
+      plate4: 'Facade', plate4Text: 'The blue door', plate4Note: 'Photo: Google Maps',
 
       hoursCap: 'Opening hours · Budapest time',
       dMon: 'Monday', dTue: 'Tuesday', dWed: 'Wednesday', dThu: 'Thursday', dFri: 'Friday',
@@ -291,7 +291,7 @@
 
       footContactH: 'Contact', footNavH: 'Site map', footHoursH: 'Opening hours',
       footSample: 'Preview build', footTop: 'Back to top ↑',
-      fine: 'The 3D model is the Khronos <em>Chronograph Watch</em> sample (© Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). The macro and workshop photographs, and the opening image, are illustrations. Reviews come from the public Google listing, quoted word for word. Type: IBM Plex and Instrument Serif.'
+      fine: 'The 3D model is the Khronos <em>Chronograph Watch</em> sample (© Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). The macro and workshop photographs, and the opening image, are illustrations. Reviews come from the public Google listing, quoted word for word. Type: Fraunces, Schibsted Grotesk and DM Mono (OFL).'
     }
   };
 

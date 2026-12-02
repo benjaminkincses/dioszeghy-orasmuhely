@@ -28,8 +28,9 @@ Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhel
 
 - `site/index.html` — the whole page: markup and structured data.
 - `site/assets/css/site.css` — the design system (paper/ink, hairlines, type scale).
-- `site/assets/fonts/` — 14 self-hosted woff2 files (Instrument Serif, IBM Plex Sans
-  and Mono, Latin + Latin-ext, 246 kB). No font CDN at runtime.
+- `site/assets/fonts/` — 11 self-hosted woff2 files: Fraunces (variable, opsz axis,
+  roman + italic), Schibsted Grotesk (400/500/600) and DM Mono (figures), Latin and
+  Latin-ext, 327 kB. No font CDN at runtime.
 - `site/assets/js/ui.js` — built bundle of `src/ui.js` (language, hours, form,
   reveals, map).
 - `site/assets/js/experience.js` — built bundle of `src/experience.js` (Three.js
@@ -43,6 +44,15 @@ Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhel
 - `scripts/check.mjs` — static pre-flight checks (`npm run check`).
 - `BRIEF.md` — the verified facts about the shop.
 - `assets/` — source material (shop photos, `reviews-google.md`).
+
+## Type and colour
+
+Display: **Fraunces** — a variable serif with an optical-size axis, so the 178 px
+headline and the 24 px review questions are drawn differently rather than scaled.
+Text: **Schibsted Grotesk**. Figures: **DM Mono**, used only for times and plate
+numbers. Palette: paper `#F5F0E7`, ink `#14110D`, one terracotta accent `#A8422A`
+(links, italic words, buttons, the one dark section). There is a single tonal
+rupture on the page: the reviews print white-on-ink, edge to edge.
 
 ## Imagery
 

@@ -414,10 +414,10 @@ async function initExploded() {
     if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
 
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 120);
-    camera.position.set(0.6, 1.5, 20.4);
+    camera.position.set(0.4, 1.0, 18.2);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.55, 0.0, -0.6);
+    controls.target.set(0.0, 0.3, -0.6);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
@@ -451,13 +451,13 @@ async function initExploded() {
        direction in the dial plane, so the layers read from any angle. */
     const v = (x, y, z) => ({ x: x, y: y, z: z });
     const PARTS = [
-      { key: 'glass', side: 'right', nodes: [['Glass Face', v(4.4, 3.6, 0.6)]] },
-      { key: 'bezel', side: 'right', nodes: [['Bezel Frame', v(2.4, 1.2, 0.7)]] },
-      { key: 'buttons', side: 'right', nodes: [['Button Metal', v(4.7, -1.3, 0.5)], ['Button Plastic', v(4.7, -1.3, 0.5)]] },
-      { key: 'hands', side: 'right', nodes: [['Hands', v(1.3, 4.9, 0.8)]] },
-      { key: 'dial', side: 'left', nodes: [['Watch Face', v(-2.5, 3.5, 0.5)]] },
-      { key: 'back', side: 'left', nodes: [['Backplate Khronos', v(-5.6, 1.3, 0.4)]], spin: [Math.PI / 2, 0, 0] },
-      { key: 'band', side: 'left', nodes: [['Band Plastic', v(-1.9, -2.3, 0.3)], ['Band Carbon Fiber', v(-1.9, -2.3, 0.3)], ['Clasp DGG', v(-4.2, -1.6, 0.2)]] }
+      { key: 'glass', side: 'right', nodes: [['Glass Face', v(6.4, 3.2, 0.6)]] },
+      { key: 'bezel', side: 'right', nodes: [['Bezel Frame', v(3.5, 1.1, 0.7)]] },
+      { key: 'buttons', side: 'right', nodes: [['Button Metal', v(6.8, -1.2, 0.5)], ['Button Plastic', v(6.8, -1.2, 0.5)]] },
+      { key: 'hands', side: 'right', nodes: [['Hands', v(1.9, 4.4, 0.8)]] },
+      { key: 'dial', side: 'left', nodes: [['Watch Face', v(-3.6, 3.2, 0.5)]] },
+      { key: 'back', side: 'left', nodes: [['Backplate Khronos', v(-8.1, 1.2, 0.4)]] },
+      { key: 'band', side: 'left', nodes: [['Band Plastic', v(-2.8, -2.1, 0.3)], ['Band Carbon Fiber', v(-2.8, -2.1, 0.3)], ['Clasp DGG', v(-6.1, -1.4, 0.2)]] }
     ];
     const movers = [];
     PARTS.forEach(part => {
@@ -480,20 +480,34 @@ async function initExploded() {
     /* the glass is transmissive; against bare paper it turns into a white
        disc, so in the diagram it becomes a pale sheet you can see through */
     const glassNode = findByName(clone, 'Glass Face');
+    const glassMats = [];
     if (glassNode) {
       glassNode.traverse(o => {
         if (!o.isMesh) return;
         const m = o.material.clone();
         m.transparent = true;
-        m.opacity = 0.4;
+        m.opacity = 0.5;
         m.depthWrite = false;
         m.side = THREE.DoubleSide;
         if ('transmission' in m) m.transmission = 0;
         if ('metalness' in m) m.metalness = 0;
         if ('roughness' in m) m.roughness = 0.05;
-        if (m.color) m.color.set(0xd7ddd6);
+        if (m.color) m.color.set(0xc4bcae);
         o.material = m;
         o.renderOrder = 2;
+        glassMats.push(m);
+      });
+    }
+
+    /* the case back is modelled lying on its own axis and single-sided;
+       in the diagram it turns to face the reader */
+    const backNode = findByName(clone, 'Backplate Khronos');
+    if (backNode) {
+      backNode.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material.clone();
+        m.side = THREE.DoubleSide;
+        o.material = m;
       });
     }
 
@@ -681,6 +695,8 @@ async function initExploded() {
 
     function renderExp() {
       const easeT = shownT * shownT * (3 - 2 * shownT);
+      glassMats.forEach(m => { m.opacity = 0.05 + 0.45 * easeT; });
+      if (!userMoved) camera.position.z = 13.4 + 4.8 * easeT;
       movers.forEach(item => {
         item.node.position.set(
           item.base.x + easeT * item.off.x,
@@ -695,6 +711,8 @@ async function initExploded() {
     let expInteracting = false, settleFrames = 0;
     document.addEventListener('dio-lang', () => { settleFrames = 0; if (reduceMotion) renderExp(); });
     renderer.domElement.addEventListener('webglcontextlost', showExpFallback);
+    let userMoved = false;
+    controls.addEventListener('start', () => { userMoved = true; });
     const clock = new THREE.Clock();
     if (reduceMotion) {
       controls.enableDamping = false;
