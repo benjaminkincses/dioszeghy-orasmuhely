@@ -189,6 +189,7 @@ function radialTexture(inner, outer) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d');
+  if (!g) return null; // no 2D canvas: callers fall back to plain materials
   const grad = g.createRadialGradient(128, 128, 8, 128, 128, 128);
   grad.addColorStop(0, inner);
   grad.addColorStop(1, outer);
@@ -226,7 +227,7 @@ async function initHero() {
   if (heroStarted) return;
   heroStarted = true;
   let gltf;
-  try { gltf = await startWatchLoad(); } catch (e) { showHeroFallback(); return; }
+  try { gltf = await startWatchLoad(); } catch (e) { console.warn('watch.glb failed to load (hero)', e); showHeroFallback(); return; }
   try {
     const mobile = smallScreen();
     const renderer = baseRenderer(heroStage, mobile ? 1.4 : 1.7);
@@ -242,12 +243,12 @@ async function initHero() {
     if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
 
     const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
-    const camStart = new THREE.Vector3(5.91, 6.7, 19.68);
-    const camEnd = new THREE.Vector3(1.64, 3.76, 13.51);
+    const camStart = new THREE.Vector3(2.79, 3.95, 20.06);
+    const camEnd = new THREE.Vector3(2.18, 3.44, 13.29);
     camera.position.copy(camStart);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.3, 2.65, -1.2);
+    controls.target.set(0.8, 2.3, -1.8);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
     controls.enablePan = false;
@@ -267,27 +268,27 @@ async function initHero() {
     table.receiveShadow = true;
     scene.add(table);
 
-    const pool = new THREE.Mesh(
-      new THREE.PlaneGeometry(17, 17),
-      new THREE.MeshBasicMaterial({
-        map: radialTexture('rgba(70,140,255,0.30)', 'rgba(70,140,255,0)'),
-        transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
-      })
-    );
-    pool.rotation.x = -Math.PI / 2;
-    pool.position.set(0, 0.012, -1.5);
-    scene.add(pool);
+    const poolTex = radialTexture('rgba(70,140,255,0.30)', 'rgba(70,140,255,0)');
+    if (poolTex) {
+      const pool = new THREE.Mesh(
+        new THREE.PlaneGeometry(17, 17),
+        new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+      );
+      pool.rotation.x = -Math.PI / 2;
+      pool.position.set(0, 0.012, -1.5);
+      scene.add(pool);
+    }
 
-    const blob = new THREE.Mesh(
-      new THREE.PlaneGeometry(8.5, 6),
-      new THREE.MeshBasicMaterial({
-        map: radialTexture('rgba(0,0,0,0.62)', 'rgba(0,0,0,0)'),
-        transparent: true, depthWrite: false
-      })
-    );
-    blob.rotation.x = -Math.PI / 2;
-    blob.position.set(0, 0.02, -1.7);
-    scene.add(blob);
+    const blobTex = radialTexture('rgba(0,0,0,0.62)', 'rgba(0,0,0,0)');
+    if (blobTex) {
+      const blob = new THREE.Mesh(
+        new THREE.PlaneGeometry(8.5, 6),
+        new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false })
+      );
+      blob.rotation.x = -Math.PI / 2;
+      blob.position.set(0, 0.02, -1.7);
+      scene.add(blob);
+    }
 
     const key = new THREE.DirectionalLight(0xfff0d4, 2.55);
     key.position.set(6, 11, 7);
@@ -379,7 +380,7 @@ async function initHero() {
     show('heroLoad', false);
 
     const views = {
-      whole: { p: camEnd, t: new THREE.Vector3(0.3, 2.65, -1.2) },
+      whole: { p: camEnd, t: new THREE.Vector3(0.8, 2.3, -1.8) },
       dial: { p: new THREE.Vector3(0.93, 5.05, 7.78), t: new THREE.Vector3(0.1, 2.9, -0.5) },
       strap: { p: new THREE.Vector3(-7.33, 5.72, 7.41), t: new THREE.Vector3(-0.6, 1.4, -2.2) }
     };
@@ -471,7 +472,7 @@ async function initExploded() {
   if (expStarted) return;
   expStarted = true;
   let gltf;
-  try { gltf = await startWatchLoad(); } catch (e) { showExpFallback(); return; }
+  try { gltf = await startWatchLoad(); } catch (e) { console.warn('watch.glb failed to load (anatomy)', e); showExpFallback(); return; }
   try {
     const renderer = baseRenderer(expStage, 1.5);
     renderer.toneMappingExposure = 1.07;
@@ -486,7 +487,7 @@ async function initExploded() {
     camera.position.set(1.6, 1.4, 14.2);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0, 0.1, -0.5);
+    controls.target.set(1.0, 0.2, -0.5);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
