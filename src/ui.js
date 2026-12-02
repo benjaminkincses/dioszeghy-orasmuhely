@@ -75,6 +75,19 @@ function revealLinkedService() {
 }
 addEventListener('hashchange', revealLinkedService);
 revealLinkedService();
+// Map scroll guard: the cover takes wheel and pointer input, so scrolling
+// the page past the embedded map never zooms it. A click hands control to
+// the map until the pointer leaves the frame, then the cover re-arms.
+const mapBox = document.querySelector('.visit-map');
+const mapCover = mapBox?.querySelector('.visit-map-cover');
+if (mapBox && mapCover) {
+  mapCover.addEventListener('click', () => mapBox.classList.add('is-live'));
+  mapBox.addEventListener('mouseleave', () => mapBox.classList.remove('is-live'));
+  document.addEventListener('touchstart', event => {
+    if (!mapBox.contains(event.target)) mapBox.classList.remove('is-live');
+  }, {passive: true});
+}
+
 languagePicker.hidden = false;
 menuButton.hidden = false;
 let savedLanguage;
