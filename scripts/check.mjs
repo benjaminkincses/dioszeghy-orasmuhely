@@ -3,7 +3,8 @@
    Catches the things that break silently in a single-page build:
    unbalanced markup, broken asset paths, missing translations,
    invalid structured data, CSS brace damage and a malformed 3D model. */
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { transformSync } from 'esbuild';
 import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,6 +15,17 @@ const failures = [];
 const notes = [];
 const fail = msg => failures.push(msg);
 const note = msg => notes.push(msg);
+
+// Browsers also map legacy numeric references 150 and 151 to the two dash characters.
+const longDash = /[\u2013\u2014]|&(?:[mn]dash;|#0*(?:821[12]|15[01])(?![0-9]);?|#[xX]0*(?:201[34]|9[67])(?![0-9a-fA-F]);?)/;
+function checkCopy(value, location) {
+  if (longDash.test(value)) fail(`long dash in ${location}`);
+}
+function checkScriptCopy(source, filename) {
+  // Reuse the site's compiler to decode JS string escapes and omit source comments.
+  const { code } = transformSync(source, { charset: 'utf8', legalComments: 'none', sourcefile: filename });
+  checkCopy(code, filename);
+}
 
 /* ------------------------------------------------------------------ HTML */
 const html = read('site/index.html');
@@ -57,6 +69,25 @@ for (const match of markup.matchAll(tagRe)) {
   if (!VOID.has(tag) && !selfClose) stack.push(el);
 }
 if (stack.length) fail(`unclosed tags: ${stack.map(el => el.tag).slice(-6).join(', ')}`);
+
+// Includes untranslated text nodes, the document title and SVG titles.
+checkCopy(markup.replace(tagRe, ' '), 'HTML text');
+const copyAttrs = new Set(['alt', 'title', 'placeholder', 'aria-label', 'aria-description', 'aria-valuetext', 'aria-roledescription']);
+for (const { tag, attrs, body } of elements) {
+  for (const [name, value] of attrs) {
+    if (copyAttrs.has(name) || name === 'data-en' || name.startsWith('data-en-') ||
+        tag === 'meta' && name === 'content' ||
+        tag === 'input' && name === 'value' && ['button', 'submit', 'reset'].includes(attrs.get('type'))) {
+      checkCopy(value, `${name} on <${tag}>`);
+    }
+  }
+  if (tag === 'script' && body.trim() && ['', 'module', 'text/javascript', 'application/javascript'].includes(attrs.get('type') || '')) {
+    checkScriptCopy(body, 'inline script in site/index.html');
+  }
+}
+for (const file of readdirSync(resolve(ROOT, 'src'))) {
+  if (file.endsWith('.js')) checkScriptCopy(read(`src/${file}`), `src/${file}`);
+}
 
 /* ------------------------------------------------------------ assets */
 const styleBlocks = [];
@@ -110,6 +141,14 @@ for (const el of elements) {
 /* --------------------------------------------------------------- CSS */
 for (const { source, css } of styleBlocks) {
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  // String values of content can add visible text through pseudo-elements.
+  for (const [, value] of rules.matchAll(/(?:^|[;{])\s*content\s*:\s*((?:"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^;}'"])+)/gi)) {
+    const text = value.replace(/\\([\da-fA-F]{1,6})\s?/g, (_, hex) => {
+      const point = Number.parseInt(hex, 16);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : '';
+    });
+    checkCopy(text, `CSS generated content in ${relative(SITE, source)}`);
+  }
   const stripped = rules.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
   const open = (stripped.match(/{/g) || []).length;
   const close = (stripped.match(/}/g) || []).length;
@@ -134,7 +173,6 @@ for (const { tag, attrs, body } of elements) {
   if (attrs.has('data-en')) {
     const text = body.replace(/<[^>]*>/g, '').trim();
     if (!text || !attrs.get('data-en').trim()) fail(`missing Hungarian or English text on <${tag}>`);
-    if ((text + attrs.get('data-en')).includes('\u2014')) fail(`em dash in bilingual text on <${tag}>`);
     translations++;
   }
   for (const [en, hu] of Object.entries(pairs)) {
@@ -157,6 +195,7 @@ if (!ldJson.length) fail('no JSON-LD structured data found');
 ldJson.forEach(({ body }, i) => {
   try {
     const data = JSON.parse(body);
+    checkCopy(JSON.stringify(data), `JSON-LD #${i + 1}`);
     const types = (data['@graph'] || [data]).flatMap(node => node['@type'] || []);
     if (!types.length) fail(`JSON-LD #${i + 1} has no entity types`);
     note(`JSON-LD #${i + 1}: ${types.join(', ')}`);
