@@ -619,8 +619,8 @@ async function initExploded() {
         const elm = labelEls[part.key];
         if (!elm || !part.anchorLocal) return;
         v3.copy(part.anchorLocal);
-        v3.x += easeT * part.anchorOff.x;
-        v3.y += easeT * part.anchorOff.y;
+        v3.x += easeT * part.anchorOff.x * fx.sx;
+        v3.y += easeT * part.anchorOff.y * fx.sy;
         v3.z += easeT * part.anchorOff.z;
         v3.applyMatrix4(pivot.matrixWorld);
         v3.project(camera);
@@ -693,20 +693,37 @@ async function initExploded() {
       });
     }
 
+    /* the fan is ~18 units wide and ~10 tall. A tall, narrow canvas would clip
+       it, so on portrait stages the fan is squeezed horizontally and opened up
+       vertically — the same diagram, re-stacked for the shape of the screen. */
+    function framing() {
+      const w = renderer.domElement.clientWidth || 1;
+      const h = renderer.domElement.clientHeight || 1;
+      const aspect = Math.max(0.5, w / h);
+      const portrait = clamp((1.75 - aspect) / 0.75, 0, 1);
+      const sx = 1 - 0.42 * portrait;
+      const sy = 1 + 0.22 * portrait;
+      const dist = Math.max(18.5, (17.9 * sx + 3) / (0.6498 * aspect));
+      return { sx, sy, dist };
+    }
+
+    let fx = { sx: 1, sy: 1, dist: 18.5 };
     function renderExp() {
       const easeT = shownT * shownT * (3 - 2 * shownT);
       glassMats.forEach(m => { m.opacity = 0.05 + 0.45 * easeT; });
+      fx = framing();
+      const { sx, sy, dist } = fx;
       // Keep the visitor's orbit angle, but keep camera distance tracking the
       // exploded amount so the 100% view still fits. Zoom is disabled, so the
-      // dolly is the only thing that sets distance; 14.02 is the assembled-view
-      // distance from the default framing (z 13.4, target z -0.6).
+      // dolly is the only thing that sets distance; the assembled view sits at
+      // 73.5 % of whatever distance the current canvas shape needs.
       const off = camera.position.clone().sub(controls.target);
-      off.setLength(14.02 + 4.8 * easeT);
+      off.setLength(dist * (0.735 + 0.265 * easeT));
       camera.position.copy(controls.target).add(off);
       movers.forEach(item => {
         item.node.position.set(
-          item.base.x + easeT * item.off.x,
-          item.base.y + easeT * item.off.y,
+          item.base.x + easeT * item.off.x * fx.sx,
+          item.base.y + easeT * item.off.y * fx.sy,
           item.base.z + easeT * item.off.z
         );
         item.node.quaternion.copy(item.q0).slerp(item.q1, easeT);

@@ -50,9 +50,10 @@ Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhel
 Display: **Fraunces** — a variable serif with an optical-size axis, so the 178 px
 headline and the 24 px review questions are drawn differently rather than scaled.
 Text: **Schibsted Grotesk**. Figures: **DM Mono**, used only for times and plate
-numbers. Palette: paper `#F5F0E7`, ink `#14110D`, one terracotta accent `#A8422A`
-(links, italic words, buttons, the one dark section). There is a single tonal
-rupture on the page: the reviews print white-on-ink, edge to edge.
+numbers. Palette: paper `#F5F0E7`, ink `#14110D`, and one blue `#1D3A8F` taken from the
+shop's own paint — the door and the "ÓRÁS" sign are that blue, so the accent is
+the shop, not a designer's default. There is a single tonal rupture on the page:
+the reviews print white-on-ink, edge to edge.
 
 ## Imagery
 

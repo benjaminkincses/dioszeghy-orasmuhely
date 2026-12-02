@@ -174,8 +174,10 @@ gives the page a voice.
   still self-hosted. Every uppercase, letter-spaced mono label is gone; labels are
   sentence-case grotesk at 13 px. The italic accent words are now real Fraunces
   italics in terracotta, not colour-swapped parentheses.
-- **One accent, one rupture.** The link blue `#0a3aa8` is replaced by terracotta
-  `#A8422A` everywhere it carries meaning; the reviews section flips to ink,
+- **One accent, one rupture.** The accent is the shop's own paint: `#1D3A8F`,
+  sampled from the blue door and the "ÓRÁS" sign rather than picked from a
+  designer's palette (an interim terracotta version was dropped once the
+  photographs settled the question). The reviews section flips to ink,
   full-bleed, white type, with the 4,6 set at 112 px. That is the only dark surface
   on the page, which is what makes it read as a decision.
 - **Fewer boxes, fewer marks.** Crop marks, plate numbers, the ruler ticks, the
@@ -189,13 +191,20 @@ gives the page a voice.
   every earlier version: it is modelled single-sided, so it only appeared once the
   material was made double-sided; the glass is a 50 % warm sheet, not a white disc.
   The still under the canvas was re-captured from the same camera, so fallback and
-  live view agree. The camera also dollies: 13.4 units when the watch is assembled,
+  live view agree. On a portrait stage the fan is squeezed horizontally and opened
+  vertically by the same easing, so phones get the whole diagram instead of a
+  cropped middle; the camera distance is solved from the canvas aspect rather than
+  fixed, and a second still (`anatomy-render-m-700`) matches the phone framing.
+  The camera also dollies: 13.4 units when the watch is assembled,
   18.2 when it is spread out, so the opening state is a portrait rather than a diagram
   seen from across the room; the glass fades from 5 % to 50 % opacity over the same
   curve, so the assembled dial stays legible.
 - **Details.** Time ranges no longer wrap mid-range, the phone number drops out of
   the hero CTA on phones so both buttons stay on one line, photo captions lost their
-  roman numerals, and the footer credits the typefaces that are actually used.
+  roman numerals, and the footer credits the typefaces that are actually used. On
+  the phone pass: body type 16.5 px, a masthead that fits 360 px without pushing the
+  page sideways, a 20 px wordmark, and the anatomy plate 360 px tall. The door
+  photograph is credited to the shop, which is where it came from.
 
 Verification in v5: `npm run check` green (179 strings, 2 languages); real-browser
 passes at 1440×1000 and 390×844 with zero page errors and `scrollWidth` 390 on a

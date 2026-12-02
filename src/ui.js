@@ -98,7 +98,7 @@
       kAddr: 'Cím', kPhone: 'Telefon', kHours: 'Nyitvatartás',
       kHoursVal: 'H–P 10:00–12:30, 13:30–17:00',
       doorLine: 'Keresse a kék ajtót',
-      plate4: 'Homlokzat', plate4Text: 'A kék ajtó', plate4Note: 'Fotó: Google Maps',
+      plate4: 'Homlokzat', plate4Text: 'A kék ajtó', plate4Note: 'Fotó: az üzlet',
 
       hoursCap: 'Nyitvatartás · Budapest idő szerint',
       dMon: 'Hétfő', dTue: 'Kedd', dWed: 'Szerda', dThu: 'Csütörtök', dFri: 'Péntek',
@@ -243,7 +243,7 @@
       kAddr: 'Address', kPhone: 'Phone', kHours: 'Opening hours',
       kHoursVal: 'Mon–Fri 10:00–12:30, 13:30–17:00',
       doorLine: 'Look for the blue door',
-      plate4: 'Facade', plate4Text: 'The blue door', plate4Note: 'Photo: Google Maps',
+      plate4: 'Facade', plate4Text: 'The blue door', plate4Note: 'Photo: the shop',
 
       hoursCap: 'Opening hours · Budapest time',
       dMon: 'Monday', dTue: 'Tuesday', dWed: 'Wednesday', dThu: 'Thursday', dFri: 'Friday',
