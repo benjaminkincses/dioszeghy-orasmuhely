@@ -393,7 +393,9 @@ async function initHero() {
         controls.update();
       } else tweenCamera(v.p, v.t, 1500);
     };
-    hero.applyVariant = index => { currentVariant = index; applyVariant(pivot, index); };
+    let userPickedVariant = false;
+    let autoVariantClock = 0;
+    hero.applyVariant = index => { userPickedVariant = true; currentVariant = index; applyVariant(pivot, index); };
     document.addEventListener('dio-variant', e => hero.applyVariant(e.detail));
     document.addEventListener('dio-view', e => hero.goToView(e.detail));
 
@@ -433,6 +435,18 @@ async function initHero() {
         amp += (targetAmp - amp) * (1 - Math.exp(-dt * 1.6));
         pivot.rotation.y = baseRotY + Math.sin(t * 0.24) * 0.3 * amp;
         pivot.rotation.x = baseRotX + Math.sin(t * 0.17) * 0.035 * amp;
+        // slow finish showreel until the visitor picks a variant themselves
+        if (!userPickedVariant && !interacting && performance.now() > userHoldUntil) {
+          autoVariantClock += dt;
+          if (autoVariantClock > 13) {
+            autoVariantClock = 0;
+            currentVariant = currentVariant === 1 ? 0 : 1;
+            applyVariant(pivot, currentVariant);
+            document.dispatchEvent(new CustomEvent('dio-variant-auto', { detail: currentVariant }));
+          }
+        } else if (interacting || userPickedVariant) {
+          autoVariantClock = 0;
+        }
         dust.rotation.y = t * 0.018;
         dust.position.y = Math.sin(t * 0.12) * 0.18;
         key.position.x = 6 + px * 1.4;

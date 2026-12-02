@@ -93,6 +93,12 @@
       faqEyebrow: 'Gyakori kérdések', faqH2: 'Mielőtt elhozná az óráját',
       faqP: 'A legfontosabb válaszok egy helyen. Ha az Ön kérdése nem szerepel itt, hívjon nyugodtan.',
       faq1Q: 'Mennyibe kerül egy elemcsere?', faq1A: 'Az ár az óra típusától és a szükséges alkatrésztől függ. Átvételkor, még a munka előtt elmondjuk, mire van szükség és mennyibe kerül.',
+      stepEyebrow: 'Így dolgozunk', stepH2: 'Négy lépés, amíg az óra újra jár',
+      stepP: 'Nincs meglepetés: minden szakaszban tudja, mi történik az órájával, és mennyibe kerül.',
+      step1T: 'Behozza az órát', step1D: 'Jöjjön be nyitvatartási időben, a Lajos utca 43. alá. Ha nagyobb munkára készül, érdemes előre telefonálni, hogy legyen idő átnézni.',
+      step2T: 'Átnézés és ár', step2D: 'A mester megvizsgálja az órát, és elmondja, mi a hiba, mi a teendő és mennyibe kerül, még a munka megkezdése előtt.',
+      step3T: 'A javítás', step3D: 'Tisztítás, olajozás, alkatrészcsere, szíj vagy elem: a munka a műhelyben, kézzel készül, nem futószalagon.',
+      step4T: 'Átvétel', step4D: 'Az elkészült órát a mester adja át, beállítva, és elmondja, mire érdemes figyelni a következő években.',
       faq2Q: 'Megvárhatom az elem- vagy szíjcserét?', faq2A: 'Sok egyszerű munka megvárható, az ügyfelek több ilyen esetet is említettek. A pontos idő a típustól és a rögzítéstől függ, ezért érdemes előre telefonálni.',
       faq3Q: 'Mechanikus órákat is javítanak?', faq3A: 'Igen. A mechanikus szerkezetek teljes szétszerelése, tisztítása, olajozása és beállítása is a műhely munkái közé tartozik.',
       faq4Q: 'Régi fali- és ingaórákat is vállalnak?', faq4A: 'Igen, asztali, fali, inga- és zsebórák javítását és felújítását is végzi a műhely, az eredeti jelleg megőrzésével.',
@@ -102,7 +108,7 @@
       addrL: 'Cím', hrsL: 'Nyitvatartás', hrsV: 'Hétfő – Péntek: 10:00 – 12:30 és 13:30 – 17:00', telL: 'Telefon',
       mapLoad: 'Térkép betöltése', mapLoadNote: 'A térkép csak kattintásra töltődik be, így az oldal gyors marad.',
       mapTitle: 'Térkép: Diószeghy Péter Órás, 1036 Budapest, Lajos u. 43',
-      fine: 'Minta weboldal, készült bemutató céllal. A 3D óramodell: Chronograph Watch, © Darmstadt Graphics Group GmbH, CC BY 4.0 licenc alatt, Khronos Group mintaanyag. A makró felvételek hangulati illusztrációk.',
+      fine: 'Minta weboldal, készült bemutató céllal. A 3D óramodell: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch" target="_blank" rel="noopener">Chronograph Watch</a>, © Darmstadt Graphics Group GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> licenc alatt, a Khronos Group mintaanyagából. A makró felvételek hangulati illusztrációk.',
       footNav: 'Oldaltérkép', footLegal: 'Az oldalon szereplő értékelések a Google nyilvános felületéről származnak, szó szerinti idézetben.',
       watchAlt: 'Arany kronográf karóra, 3D modell'
     },
@@ -123,8 +129,8 @@
       ratingTxt: 'based on 145 Google reviews', heroTrust: '127 five-star reviews',
       chipGoogle: 'Google rating', chipDoor: 'Look for the blue door',
       loading: 'Loading', loading2: 'Loading', dragHint: 'Drag to rotate',
-      viewWhole: 'Whole', viewDial: 'Dial', viewStrap: 'Strap', viewLabel: '3D view',
-      variantLabel: 'Colourway', vWhite: 'Surgical White', vGold: 'Midnight Gold', vGreen: 'Commerce Green', vRed: 'Khronos Red',
+      viewWhole: 'Full', viewDial: 'Dial', viewStrap: 'Strap', viewLabel: '3D view',
+      variantLabel: 'Finish', vWhite: 'Steel white', vGold: 'Midnight gold', vGreen: 'Commerce green', vRed: 'Khronos red',
       scrollDown: 'Scroll to discover', heroQuote: 'Request a quote',
       mq1: 'Watch repair', mq2: 'Full servicing', mq3: 'Battery change', mq4: 'Strap change', mq5: 'Antique clock repair', mq6: 'Jewelry store', mq7: 'Jewelry repair',
       svcEyebrow: 'Services', svcH2: 'Everything your watch needs',
@@ -165,7 +171,7 @@
       spotP2: 'Repair and restoration of table, wall and pendulum clock movements is a specialty of the workshop: preserving the original character, replacing missing parts, and building a movement ready for decades more.',
       spotCta: 'Ask about it by phone',
       revEyebrow: 'Reviews', revH2a: '4.6 stars,', revH2b: 'from 145 reviews',
-      revP: 'Real reviews from Google, quoted unchanged. 127 of the 145 reviews are five stars.',
+      revP: 'Real Google reviews, translated from Hungarian without changing what they say. 127 of the 145 reviews are five stars.',
       revSummary: 'Google reviews', revCount: '145 reviews', revFive: '127 five-star reviews',
       revAll: 'All reviews on Google', revVerified: 'Verified on Google',
       r1: 'I came here to have the battery in my watch replaced. The gentleman did the job very quickly and relatively cheaply.', r1d: 'a month ago',
@@ -196,6 +202,12 @@
       faqEyebrow: 'Frequently asked questions', faqH2: 'Before you bring in your watch',
       faqP: 'The key answers in one place. If your question is not here, feel free to call.',
       faq1Q: 'How much does a battery replacement cost?', faq1A: 'The price depends on the watch model and the part required. When you drop it off, we tell you what is needed and what it costs before any work begins.',
+      stepEyebrow: 'How we work', stepH2: 'Four steps until the watch runs again',
+      stepP: 'No surprises: at every stage you know what is happening to your watch, and what it costs.',
+      step1T: 'Bring it in', step1D: 'Come by during opening hours at Lajos utca 43. If you are planning a bigger job, call ahead so there is time to look at it properly.',
+      step2T: 'Inspection and price', step2D: 'The master examines the watch and explains what is wrong, what needs doing and what it costs, before any work starts.',
+      step3T: 'The repair', step3D: 'Cleaning, oiling, a new part, strap or battery: the work happens in the workshop, by hand, not on an assembly line.',
+      step4T: 'Collection', step4D: 'The master hands the finished watch back, set and running, and tells you what to look out for in the years ahead.',
       faq2Q: 'Can I wait for a battery or strap change?', faq2A: 'Many straightforward jobs can be done while you wait, and customers mention several such cases. The exact time depends on the model and the fitting, so it is worth calling ahead.',
       faq3Q: 'Do you repair mechanical watches?', faq3A: 'Yes. Complete disassembly, cleaning, oiling and regulation of mechanical movements is part of the workshop’s work.',
       faq4Q: 'Do you take on old wall and pendulum clocks?', faq4A: 'Yes, the workshop repairs and restores table, wall, pendulum and pocket watches while preserving their original character.',
@@ -205,12 +217,12 @@
       addrL: 'Address', hrsL: 'Opening hours', hrsV: 'Monday – Friday: 10:00 – 12:30 and 13:30 – 17:00', telL: 'Phone',
       mapLoad: 'Load map', mapLoadNote: 'The map only loads when you ask for it, so the page stays fast.',
       mapTitle: 'Map: Diószeghy Péter Órás, 43 Lajos Street, 1036 Budapest',
-      fine: 'Sample website, built for presentation purposes. 3D watch model: Chronograph Watch, © Darmstadt Graphics Group GmbH, licensed under CC BY 4.0, a Khronos Group sample asset. Macro photographs are atmospheric illustrations.',
-      footNav: 'Sitemap', footLegal: 'Reviews on this page are quoted verbatim from the public Google listing.',
+      fine: 'Sample website, built for presentation purposes. 3D watch model: <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ChronographWatch" target="_blank" rel="noopener">Chronograph Watch</a>, © Darmstadt Graphics Group GmbH, licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, a Khronos Group sample asset. Macro photographs are atmospheric illustrations.',
+      footNav: 'Sitemap', footLegal: 'Reviews on this page come from the public Google listing; the English versions are translations.',
       watchAlt: 'Gold chronograph wristwatch, 3D model'
     }
   };
-  var HTML_KEYS = { abP2: true, spotP1: true };
+  var HTML_KEYS = { abP2: true, spotP1: true, fine: true };
   var ATTR_KEYS = { quoteNamePh: ['quoteName', 'placeholder'], quoteContactPh: ['quoteContact', 'placeholder'], quoteMsgPh: ['quoteMsg', 'placeholder'] };
   var MAPS_URL = 'https://www.google.com/maps/place/Di%C3%B3szeghy+P%C3%A9ter+%C3%93r%C3%A1s/@47.528322,19.039046,17z/data=!4m8!3m7!1s0x4741d9565b118ae5:0xae04066f14e3f646!8m2!3d47.528322!4d19.039046!9m1!1b1!16s%2Fg%2F11c2y54095?entry=ttu';
   var lang = 'hu';
@@ -253,6 +265,8 @@
     if (ratingNum) ratingNum.textContent = fmtNum(4.6, 1);
     var revBig = document.querySelector('.rev-score .big');
     if (revBig) revBig.textContent = fmtNum(4.6, 1);
+    var chipRating = document.getElementById('chipRating');
+    if (chipRating) chipRating.textContent = fmtNum(4.6, 1) + ' ★';
     var vLabels = [d.vWhite, d.vGold, d.vGreen, d.vRed];
     document.querySelectorAll('.variant-dot').forEach(function (b, i) {
       if (!vLabels[i]) return;
@@ -425,6 +439,15 @@
       window.__dioVariant = idx;
       variantButtons.forEach(function (b) { b.classList.toggle('on', b === btn); b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
       document.dispatchEvent(new CustomEvent('dio-variant', { detail: idx }));
+    });
+  });
+  document.addEventListener('dio-variant-auto', function (e) {
+    var idx = e.detail;
+    window.__dioVariant = idx;
+    variantButtons.forEach(function (b) {
+      var on = parseInt(b.getAttribute('data-variant'), 10) === idx;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   });
   document.querySelectorAll('[data-view]').forEach(function (btn) {

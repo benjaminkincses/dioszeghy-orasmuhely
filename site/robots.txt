@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhely/sitemap.xml
