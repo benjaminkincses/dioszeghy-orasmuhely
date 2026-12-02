@@ -560,7 +560,7 @@ async function initExploded() {
     }
     if (labA) labA.addEventListener('click', () => goTo(0));
     if (labE) labE.addEventListener('click', () => goTo(100));
-    addKeyboardOrbit(camera, controls, renderer.domElement, () => { userMoved = true; settleFrames = 0; cancelDemo(); });
+    addKeyboardOrbit(camera, controls, renderer.domElement, () => { settleFrames = 0; cancelDemo(); });
 
     function startDemo() {
       if (reduceMotion) { goTo(shownT > 0.5 ? 0 : 100); return; }
@@ -696,7 +696,13 @@ async function initExploded() {
     function renderExp() {
       const easeT = shownT * shownT * (3 - 2 * shownT);
       glassMats.forEach(m => { m.opacity = 0.05 + 0.45 * easeT; });
-      if (!userMoved) camera.position.z = 13.4 + 4.8 * easeT;
+      // Keep the visitor's orbit angle, but keep camera distance tracking the
+      // exploded amount so the 100% view still fits. Zoom is disabled, so the
+      // dolly is the only thing that sets distance; 14.02 is the assembled-view
+      // distance from the default framing (z 13.4, target z -0.6).
+      const off = camera.position.clone().sub(controls.target);
+      off.setLength(14.02 + 4.8 * easeT);
+      camera.position.copy(controls.target).add(off);
       movers.forEach(item => {
         item.node.position.set(
           item.base.x + easeT * item.off.x,
@@ -711,8 +717,6 @@ async function initExploded() {
     let expInteracting = false, settleFrames = 0;
     document.addEventListener('dio-lang', () => { settleFrames = 0; if (reduceMotion) renderExp(); });
     renderer.domElement.addEventListener('webglcontextlost', showExpFallback);
-    let userMoved = false;
-    controls.addEventListener('start', () => { userMoved = true; });
     const clock = new THREE.Clock();
     if (reduceMotion) {
       controls.enableDamping = false;
