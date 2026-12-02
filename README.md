@@ -101,3 +101,11 @@ are illustrations, and the footer says so.
   [Khronos glTF sample assets](https://github.com/KhronosGroup/glTF-Sample-Assets).
 - Type: Fraunces and Manrope via Google Fonts.
 - Reviews: public Google reviews of the shop, quoted verbatim.
+
+## For a reviewer
+
+- **Live:** https://benjaminkincses.github.io/dioszeghy-orasmuhely/
+- **Source of truth:** `site/` is what ships; it is built from `src/` by `npm run build` (esbuild). Fonts, images and the GLB are committed, so the published copy needs no network.
+- **Gates:** `npm run check` — tag balance, brace balance, i18n parity, contrast on the accent pair, no em dashes, every referenced asset present, budget on the font payload. `npm run verify` = build + check, and it runs on every push.
+- **Local:** `npm install && npm run build && npm run serve` → http://localhost:8080 (`scripts/serve.py` sends `no-store`, so the preview never lies).
+- **Where to look:** the anatomy diagram at 100 % (drag the slider), the mobile view at 360 px, keyboard-only tabbing through the masthead and the quote form, and the `prefers-reduced-motion` path (the 3D is replaced by a still).

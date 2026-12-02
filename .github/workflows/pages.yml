@@ -15,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -46,6 +46,9 @@ jobs:
 
   deploy:
     needs: build
+    # the github-pages environment only accepts deployments from main; on other
+    # branches this workflow is the build gate alone
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
