@@ -66,8 +66,99 @@ What v2 is:
 - Usefulness layer: live open/lunch/closed status computed in Europe/Budapest, a hero line with today's intervals and the full address, real Google Maps directions URLs, the rating row links to the Google place page, today's row highlighted in the hours table, sticky mobile call bar with safe-area offset.
 - Metadata: canonical, Open Graph/Twitter cards and LocalBusiness JSON-LD with the verified facts. The canonical/OG slug is mintaoldalak/dioszeghy-orasmuhely/ per the BRIEF pattern; update the three URLs if publishing uses a different slug.
 
-Council: 3 rounds, all critiques by Codex gpt-6.1-sol (codex exec, full-file reviews). Round 1: load behaviour, nav fit, hero composition, drag ownership, frame discipline, arrival info, exploded honesty. Round 2: phone header, reduced-motion correctness, label layout system, settled-state rendering, editorial differentiation, failure states, metadata. Round 3 (adversarial bug hunt) found and fixed three real bugs: GLTFLoader r170 name sanitization silently breaking the exploded view's part matching (fixed via userData.name), OrbitControls' inline touch-action:none trapping phone scroll (fixed to pan-y), and a settled exploded view going blank on resize (fixed), plus completed failure-state and language-switch wiring.
+Council: 3 rounds, all critiques by Codex gpt-6.1-sol (codex exec, full-file reviews). Round 1: load behaviour, nav fit, hero composition, drag ownership, frame discipline, arrival info, exploded honesty. Round 2: phone header, reduced-motion correctness, label layout system, settled-state rendering, editorial differentiation, failure states, metadata. Round 3 (adversarial bug hunt) found and fixed three real bugs: GLTFLoader r170 name sanitization silently breaking the exploded view's part matching (claimed: fixed via userData.name — see v3), OrbitControls' inline touch-action:none trapping phone scroll (fixed to pan-y), and a settled exploded view going blank on resize (fixed), plus completed failure-state and language-switch wiring.
 
 Verification (final): both scripts pass node --check; HU/EN dictionaries 127 keys each in exact parity; JSON-LD parses; 0 em dashes; tag balance clean; business facts exact; all CDN URLs HTTP 200; GLB part names confirmed against the file and the loader's naming rules.
 
 Still owed: one visual pass in a real browser before the link goes to Péter (not possible from the build seat; VM headless Chromium is blocked by the Hatch WebGL domain policy). Péter's own workshop photos remain the one content upgrade waiting on him; the asset ask goes out with the sample link, and the showcase/spotlight slots are ready for them.
+
+## v3: verification round (2026-12-02)
+
+The v2 notes claimed the exploded view's part lookup had been fixed "via userData.name".
+That fix did not work: three's GLTFLoader only exposes sanitised node names (`Glass Face`
+becomes `Glass_Face`) and never writes `userData.name`, so nine of the ten driven nodes
+were still not found and the anatomy view rendered a static watch. v3 fixes it at the
+lookup itself (names are compared with all non-alphanumerics stripped) and hardens the
+whole 3D path.
+
+What changed:
+
+- **Exploded view works.** All ten driven nodes resolve; the autoplay demo now separates
+  glass, bezel, pushers, hands, dial, case back and strap, and the seven labels follow
+  their anchors.
+- **Framing retuned with measurements, not guesses.** Camera presets (whole, dial, strap,
+  exploded) were solved against the model's real geometry over the idle-swing range at
+  desktop and mobile aspect ratios, so the watch is centred and never leaves the frame.
+  The idle swing was reduced from ±0.5 rad to ±0.3 rad for the same reason.
+- **Robustness.** A null 2D canvas no longer kills the hero; model-load failures log a
+  reason instead of failing silently; the overlay fades use the same state class
+  everywhere; the hero's procedural glow is skipped when no 2D context exists.
+- **Honest imagery.** The Google Street View phone screenshot (status bar, pin, "Add a
+  photo") is gone from the map and the antique spotlight. In its place: a drawn map tile
+  with the pin and address, and a bench photograph of a movement with tweezers. Structured
+  data no longer claims card payment (unverified), and the CC BY credit now links the
+  model and the licence.
+- **Speed.** The 620 kB Three.js bundle is imported after first paint (modulepreload keeps
+  the download parallel) instead of blocking the hero; the 1.5 MB model preload was
+  removed so it no longer competes with the poster image; the 3D failure path shows the
+  poster rather than an empty box.
+- **Conversion and content.** Four-step process strip, finish showreel (steel ⇄ gold until
+  a visitor chooses), only the two credible finishes in the swatches, localised rating
+  chip, translated-review wording, robots.txt and sitemap.xml, refreshed README.
+- **Bug fixes.** Stray `}` closing a media query (broke the rule after it), the mobile call
+  bar covering footer content, statistics rendering "0" without JavaScript, a Dutch word
+  ("eenvoudű") left in a Hungarian FAQ answer, and invalid JSON-LD (`"@graph:[`) that made
+  the whole structured-data block unparseable.
+
+Verification in v3:
+
+- `npm run check` (new, `scripts/check.mjs`): markup balance, duplicate ids, CSS brace
+  balance, every referenced asset on disk, 189 translated strings in HU/EN parity,
+  JSON-LD parse, GLB magic/extensions/variant and part-name presence. All pass.
+- Screenshot-free harness: the real `experience.js` bundle is executed inside jsdom
+  with a WebGL2 surface and the model served from disk. Both scenes initialise with zero
+  console errors, the hero canvas fades in, the exploded demo runs to 100 % with 7 labels
+  visible, and the reduced-motion branch renders too.
+- Geometry proof: vertex-splat renders of the retuned hero and exploded cameras were
+  produced from the actual model to confirm pose and composition.
+- Bilingual DOM test: language switch retitles the document, rewrites meta description,
+  hours, FAQ, form labels and the review quotes, and returns to Hungarian cleanly.
+
+Still owed (unchanged): a visual pass in a real browser, Péter's own workshop photos, and a
+form endpoint so the quote request sends without opening a mail client.
+
+## v4 — art direction pass
+
+The page was rebuilt around a printed-plate idea instead of a dark showroom: paper
+(`#f2ece0`), ink (`#191510`) and one blue accent, hairline rules, crop marks around
+the 3D plates, Instrument Serif for display type and IBM Plex for reading text.
+Everything is self-hosted; the page loads no third-party font, script or image at
+runtime.
+
+- **Hero.** The watch sits on a drawn plate with a soft contact shadow (PCF shadow
+  material, no baked gradient), and the same frame is baked to
+  `plate-render-1600.jpg/.webp` — used as the hero poster, the `og:image` and the
+  `preload` target, so the social card and the first paint are the same picture.
+- **Anatomy rebuilt as a parts plate.** The old "explode along the camera axis" turned
+  into a diagonal heap. The parts now fan out in the dial plane along their own
+  vectors (`{x,y,z}` per node) in front of a near-frontal camera, which reads as a
+  technical exploded view at 100 % and as the assembled watch at 0 %. Two model quirks
+  are handled: the transmissive glass would render as a white disc against bare paper,
+  so in the diagram it becomes a 40 % pale sheet, and the backplate (modelled flat on
+  its own axis) is slerped a quarter turn to face the viewer.
+- **The diagram has a still.** `anatomy-render-1600|800` is the same fan-out captured
+  from the scene, placed under the canvas: with WebGL or without it, the plate is
+  never blank. The seven-part legend underneath is translated, so the labels survive
+  a language switch even when the still is showing.
+- **Layout fixes.** The mobile anatomy controls overflowed to 400 px on a 390 px
+  viewport; they now wrap, the plate is 300 px tall on phones and the still is cropped
+  to the middle 60 % so every part stays visible. The hero's call button carries the
+  phone number on desktop and drops it on phones so the two buttons stay on one line.
+- **Copy.** The redundant "the opening status refreshes in Budapest time" note is gone;
+  the status line above the hours already says it.
+
+Verification in v4: `npm run check` green (179 strings, 2 languages); the jsdom harness
+runs the real 3D bundle with a WebGL surface (0 console errors, 24 478 draw calls,
+7 labels, slider at 100 %); a bilingual DOM test covers language switch, quote mailto,
+map injection, service pre-selection, menu state and JSON-LD; screenshots at 1440×1000
+and 390×844 confirm no horizontal overflow (`scrollWidth` 390) and no page errors.

@@ -1,42 +1,92 @@
-# Diószeghy Órásműhely: sample website
+# Diószeghy Péter Órás — sample website
 
-A sample website built for Diószeghy Péter Órás, a watchmaker and jewelry shop
-in Óbuda, Budapest (Lajos u. 43, 1036 Budapest). One page, Hungarian and
-English, built around an interactive 3D watch.
+A one-page website built for **Diószeghy Péter Órás**, a real watchmaker's and
+jeweller's shop in Óbuda, Budapest (1036 Budapest, Lajos u. 43.). The page is in
+Hungarian and English, built around an interactive 3D chronograph, and it is
+written to do one job: turn a visitor into a phone call, a visit, or a quote
+request.
 
-Live preview of the current version:
-https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhely/
+Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhely/
+
+## What is on the page
+
+| Section | Purpose |
+| --- | --- |
+| Hero | 3D watch with two finishes and three camera presets, Google rating, live open/closed status |
+| Services | Four service cards, each pre-selecting the matching quote form option |
+| Process | Four steps from drop-off to collection, so nothing is a surprise |
+| Anatomy | Exploded 3D view with labels, slider and a guided play-through |
+| Details | Macro band on the movement and the dial |
+| Our work | Four kinds of work, each paired with a real Google review |
+| About | The blue door, the master, and the headline numbers |
+| Spotlight | Antique clock restoration, with a review and a call button |
+| Reviews | Six verbatim Google reviews, 4.6 stars, 145 ratings |
+| Quote | Service picker that composes an email to the shop (no backend, nothing stored) |
+| Hours / FAQ / Contact | Opening hours with today highlighted, six FAQs, click-to-load map |
 
 ## Layout
 
-- `site/index.html` is the whole website, a single self-contained page.
-- `site/assets/` holds the photos and the 3D model the page loads
-  (`watch.glb`, `storefront.jpg`, `door.jpg`).
-- `BRIEF.md` is the project brief: verified shop facts, hours, services.
-- `BUILD-REPORT.md` is the build record.
-- `COUNCIL-LOG.md` plus the `council-*.txt` files are the design review
-  rounds the page went through, including the adversarial bug hunt and the
-  fix round.
-- `assets/` is the source material: storefront and door photos, and
-  `reviews-google.md` with the shop's real Google reviews (the page quotes
-  them word for word).
-- `index-v1-backup.html` and `index-round0-backup.html` are earlier versions
-  of the page, kept for reference.
+- `site/index.html` — the whole page: markup and structured data.
+- `site/assets/css/site.css` — the design system (paper/ink, hairlines, type scale).
+- `site/assets/fonts/` — 14 self-hosted woff2 files (Instrument Serif, IBM Plex Sans
+  and Mono, Latin + Latin-ext, 246 kB). No font CDN at runtime.
+- `site/assets/js/ui.js` — built bundle of `src/ui.js` (language, hours, form,
+  reveals, map).
+- `site/assets/js/experience.js` — built bundle of `src/experience.js` (Three.js
+  scene, bundled locally; the page needs no CDN).
+- `site/assets/watch.glb` — Khronos *Chronograph Watch* sample, meshopt
+  compressed, four material variants (1.5 MB).
+- `site/assets/img/` — responsive JPG/WebP pairs for every photograph, plus the two
+  rendered plates: `plate-render-1600|800` (hero, also the social card) and
+  `anatomy-render-1600|800` (the exploded diagram used as the 3D fallback).
+- `src/` — the unbundled sources. Edit these, then run the build.
+- `scripts/check.mjs` — static pre-flight checks (`npm run check`).
+- `BRIEF.md` — the verified facts about the shop.
+- `assets/` — source material (shop photos, `reviews-google.md`).
 
-## Running it
+## Imagery
 
-Serve the `site/` folder with any static file server and open `index.html`,
-for example `python3 -m http.server` inside `site/`. The page loads Three.js
-and GSAP from CDN, so it needs an internet connection for those.
+The hero and the anatomy diagram are light-on-paper renders of the same GLB, captured
+from the running scene (reduced motion, overlays hidden), then cut to 1600/800 px
+JPG + WebP. Both stills sit *under* the live canvas: the 3D layer simply draws over
+them, so a slow GPU, a data-saver browser or a blocked script still shows the watch
+instead of an empty plate.
 
-## Facts on the page
+## Commands
 
-Everything factual comes from the shop's verified Google listing: address,
-phone +36 20 365 9433, opening hours Mon-Fri 10:00-12:30 and 13:30-17:00
-(lunch break 12:30-13:30), and the six quoted reviews. Do not invent services,
-prices, or inventory.
+```bash
+npm install          # three + esbuild
+npm run build        # src/*.js -> site/assets/js/*.js
+npm run check        # markup, assets, translations, JSON-LD, GLB sanity
+npm run verify       # build + check
+npm run serve        # http://localhost:8080 serving site/
+```
+
+There is no framework and no tracker. The page is static files; any static host
+works (GitHub Pages, Netlify, a folder on shared hosting).
+
+## Editing rules that keep it honest
+
+Everything factual on the page comes from the shop's public Google listing:
+address, phone **+36 20 365 9433**, hours Mon–Fri 10:00–12:30 and 13:30–17:00
+(lunch 12:30–13:30), the 4.6 star / 145 rating summary, and the six reviews,
+which are quoted word for word. Do not invent prices, stock, guarantees or
+payment methods. The 3D view, the macro photographs and the bench photograph
+are illustrations, and the footer says so.
+
+## Before this goes live for the owner
+
+1. Replace the illustrative macro/bench photographs with photos of the actual
+   workshop, the counter and the owner (the single biggest trust gain).
+2. Point the quote form at a real endpoint (Formspree, Netlify Forms, or the
+   host's PHP mailer) so it sends without opening the visitor's mail client.
+3. Confirm the opening hours and the phone number once more with the shop.
+4. Add a real Privacy Policy line if a form endpoint starts storing submissions.
 
 ## Credits
 
-The 3D watch model is the ChronographWatch sample asset from the Khronos
-Group glTF sample assets, CC BY 4.0. The page credits it in the footer.
+- 3D model: *Chronograph Watch*, © Darmstadt Graphics Group GmbH, licensed
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), from the
+  [Khronos glTF sample assets](https://github.com/KhronosGroup/glTF-Sample-Assets).
+- Type: Fraunces and Manrope via Google Fonts.
+- Reviews: public Google reviews of the shop, quoted verbatim.
