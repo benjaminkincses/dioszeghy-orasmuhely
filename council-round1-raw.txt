@@ -1,0 +1,51 @@
+Read all 1,423 lines of `site/index.html` and `BRIEF.md`. This is a source review, without a browser render or performance trace. The blue-and-brass direction fits the business; the biggest opportunities are making the first view immediate, strengthening real workshop identity, and tightening mobile usability.
+
+1. **Show the watch immediately, then upgrade to 3D.** [Performance / visual]
+   **Change:** Use a lightweight poster matching the final camera angle; crossfade after the first rendered frame. Compress the GLB’s textures/geometry and start its shared load inside the lazy-init path.
+   **Why:** `watchPromise` currently fetches the 7.2 MB model immediately; only renderer creation is lazy. Visitors initially see a loader, and its percentage measures completed resources rather than downloaded bytes.
+   **Where:** Lines 503–513, 1091–1112, 1253–1255.
+
+2. **Fix navigation fit before adding more visual polish.** [Conversion / interaction]
+   **Change:** Collapse the seven desktop links until they actually fit; on phones use a compact brand, HU/EN toggle, and small section menu, with the existing call bar handling calls.
+   **Why:** At 1,020px the logo, seven links, language toggle and call button compete inside roughly 980px. The mobile header also has substantial fixed-width content and no section navigation.
+   **Where:** `.nav-in`, `.nav-links`, `.nav-right`, responsive rules; lines 434–459.
+
+3. **Make the hero one coherent cinematic composition.** [Visual / motion]
+   **Change:** Keep the grounded watch and camera dolly; remove the floating canvas wrapper, decorative spinning gears, dashed orbit and duplicate rating chip. Stop the dolly immediately when dragging starts.
+   **Why:** A watch casting a table shadow should feel physically settled. Floating the entire scene while rotating decorations and camera motion compete weakens the premium effect.
+   **Where:** `.stage`, `.float`, `.chip`; lines 495–518, 1246–1275.
+
+4. **Put genuine craft imagery into the showcase and restoration spotlight.** [Visual / trust]
+   **Change:** When Péter supplies photographs, lead with one large bench/repair image and use actual antique-clock detail in the spotlight; move the storefront/door pairing into arrival information.
+   **Why:** “Munkáink” currently contains only text, and the restoration feature illustrates the building. Real workmanship would provide the strongest distinctive visual and strongest reason to trust this particular workshop.
+   **Where:** Lines 608–643, 668–690.
+
+5. **Make the exploded view accurate, legible and satisfying.** [Interaction / trust]
+   **Change:** Describe it as watch components—the configured parts contain no movement internals. Add clickable assembled/exploded endpoints, initialize from the slider’s current value, and place mobile labels in collision-free side rails with leader lines.
+   **Why:** The section promises an inside view of a chronograph but separates glass, case, hands, dial and strap. Labels currently only project to coordinates, so long tags can overlap or be clipped.
+   **Where:** Lines 575–602, `PARTS` at 1318, slider wiring at 1354, `updateLabels()` at 1372.
+
+6. **Give the visitor full ownership after touching the watch.** [Motion / interaction]
+   **Change:** Pause automatic movement throughout dragging and resume gently only after release plus inactivity; use elapsed-time-based easing and freeze decorative animation under reduced motion.
+   **Why:** The six-second hold starts on pointer-down, so automatic movement can return during a long drag. Frame-based easing also gives different response speeds on different displays.
+   **Where:** Lines 1257–1272, 1398–1405; reduced-motion CSS at 425.
+
+7. **Stop spending frames when nothing useful is changing.** [Performance]
+   **Change:** Suspend animation scheduling outside the viewport and when the document is hidden; render reduced-motion scenes on changes only. Use a lower mobile shadow tier, starting with a 1,024px shadow map.
+   **Why:** Both WebGL loops keep scheduling offscreen, the mouse-parallax loop runs indefinitely, and reduced-motion mode still updates mixers and renders continuously. DPR caps alone do not control this work.
+   **Where:** Lines 1055–1065, 1219, 1263–1276, 1392–1410.
+
+8. **Make essential content independent of animation libraries.** [Snappiness / resilience]
+   **Change:** Render hero text and CTAs visibly by default; apply reveal hiding only after enhancement initializes. Use the existing IntersectionObserver approach for reveals and replace the single GSAP camera tween with a small native animation.
+   **Why:** Two synchronous head scripts delay parsing, while `.rv` makes almost all useful content invisible until JavaScript reveals it. The current animation workload does not justify that dependency cost.
+   **Where:** Head lines 11–12, `.rv` at 75, reveal logic at 1012, camera tween at 1248.
+
+9. **Bring arrival information forward and fix the status clock.** [Conversion]
+   **Change:** Put the full address and today’s two opening intervals beside the hero actions; calculate status explicitly in `Europe/Budapest`. Use an actual Maps directions URL for “Útvonal,” and offset the mobile bar with `env(safe-area-inset-bottom)`.
+   **Why:** Visitors deciding whether to leave home need the lunch break immediately. Status currently follows the visitor’s device timezone, and “Útvonal” opens a search rather than a directions request.
+   **Where:** Lines 480–491, 810–812, `shopStatus()` at 983; `.callbar` at 400.
+
+10. **Concentrate trust instead of repeating it.** [Conversion / visual]
+    **Change:** Make the hero rating link to Google reviews; retain three complementary review excerpts plus a “read all” link, replace relative review ages with recorded dates, and label English quotations as translations.
+    **Why:** The same testimonials recur across showcase, spotlight and six review cards, stretching the page without adding evidence. “Word for word” is also inaccurate for the translated English presentation.
+    **Where:** Lines 469–478, 617–639, 677–679, 695–733; review strings in `I18N`.

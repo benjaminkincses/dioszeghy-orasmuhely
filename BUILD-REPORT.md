@@ -1,0 +1,73 @@
+# Diószeghy órásműhely: sample site build report
+
+Built 2026-12-02. Local build only, nothing published or sent.
+
+## What was built
+
+`site/index.html` (single file, all CSS and JS inline) plus local assets:
+
+- `site/assets/watch.glb` (7.2 MB): the hero 3D watch, stored locally so the page never depends on an external model URL at runtime.
+- `site/assets/door.jpg`: the shop door photo from Google Maps, used in the About section as the "blue door" landmark.
+
+Design: dark ocean blue theme sampled from the shop door (deep royal blue `#0d4fd0` family on an abyss navy background), brass and gold accents from the door handle. Fraunces serif display type with Manrope body, both with Hungarian Latin Extended support. Mobile-first responsive, sticky mobile call bar, `prefers-reduced-motion` respected.
+
+Sections, Hungarian primary with a working HU/EN toggle (full dictionary, 78 keys, both languages complete):
+
+1. Hero: interactive 3D watch, business name, 4.6 star rating with 145 Google reviews, live open / lunch break / closed status pill computed from the real hours, call and directions buttons, floating glass chips, rotating gear decorations, mouse parallax.
+2. Scrolling services marquee.
+3. Services: watch repair and servicing, battery and strap replacement, antique clock repair, jewelry sales and repair. Four glass cards with custom SVG icons and hover glow.
+4. About: the master watchmaker story built around the blue door photo, plus animated count-up stats (4.6 stars, 145 reviews).
+5. Reviews: three short sample quotes, initials only (K. G., Sz. É., N. P.), no invented full names.
+6. Opening hours: Mon to Fri 10:00-12:30 and 13:30-17:00, lunch break 12:30-13:30 as its own row, weekend closed, plus a note playing on the door's "Ebédelni mentem" sign and a second live status pill.
+7. Contact: address (1036 Budapest, Lajos u. 43), big click-to-call number (+36 20 365 9433), Google Maps link button, and an embedded OpenStreetMap view of the exact coordinates with a dark blue CSS treatment.
+8. Footer with the CC BY 4.0 credit for the 3D model.
+
+Motion: IntersectionObserver section reveals with stagger, count-up stats, marquee, floating watch stage, spinning gears, scroll parallax on the door photo, smooth anchor scrolling.
+
+## 3D route used: real GLB, verified
+
+Route: Google `<model-viewer>` 3.5.0 (CDN script) rendering a real glTF watch model, with the "Midnight Gold" material variant selected to match the brass theme. Drag rotates it (camera-controls), it auto-rotates when idle, and the model's own second-hand animation plays (autoplay). Zoom is disabled so page scrolling is never hijacked.
+
+Model: ChronographWatch from the Khronos Group glTF Sample Assets (Darmstadt Graphics Group GmbH, CC BY 4.0; credit line in the page footer).
+
+Verification evidence:
+
+- Source URL: https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/ChronographWatch/glTF-Binary/ChronographWatch.glb
+- `curl` check: HTTP 200, 7,446,368 bytes downloaded, first 4 bytes are the `glTF` binary magic.
+- Parsed locally: valid glTF 2.0, 13 meshes, 8 embedded images, 1 animation (`Anim_0`), 4 material variants (Surgical White, Midnight Gold, Commerce Green, Khronos Red).
+- The verified file was copied into `site/assets/watch.glb` and served back over a local HTTP server during QA: index and GLB both returned HTTP 200.
+- Viewer library check: https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js returned HTTP 200, 935,194 bytes, JavaScript content type.
+
+No fallback was needed: the primary 3D route verified on the first candidate. A backup CC0 wristwatch GLB (https://cdn.3dassets.dev/assets/2635/v1/model.glb, also HTTP 200 with glTF magic) was verified but not used, the Khronos chronograph is far more premium.
+
+## QA performed
+
+- Tag balance checked programmatically (sections, articles, divs, spans, links all balanced).
+- Inline JavaScript passed `node --check`.
+- All 78 `data-i18n` keys confirmed present in both the Hungarian and English dictionaries.
+- Em dash count in the file: 0. Hungarian accented characters verified present.
+- Click-to-call (`tel:+36203659433`) and the Google Maps link (3 placements) confirmed in the markup.
+- Business facts used exactly as briefed: name, Lajos u. 43, 1036 Budapest, +36 20 365 9433, Mon-Fri 10:00-12:30 / 13:30-17:00 with the 12:30-13:30 lunch break, 4.6 stars, 145 reviews.
+
+## Known limitations
+
+- A pixel-level screenshot check was not possible in this environment: the local Chromium build refuses headless startup outside the managed browser (Hatch WebGL domain policy), and generic agents have no live browser. Layout was verified statically instead. Worth one visual pass in a real browser before sending to Péter.
+- The 3D viewer library loads from the jsDelivr CDN, so the published page needs internet for the viewer script and fonts, same as any standard static site. The model itself is local.
+- Review quotes are short sample quotes with initials only, as briefed. If Péter supplies real review texts or workshop photos, both can be swapped in directly.
+- The map embed is OpenStreetMap (no API key needed); the directions button goes to Google Maps as briefed.
+
+## v2: council rebuild (2026-12-02)
+Full log: COUNCIL-LOG.md in this folder. Raw council critiques: council-round1-raw.txt, council-round2-raw.txt, council-round3-raw.txt. Backups: index-v1-backup.html (v1), index-round0-backup.html (v2 base build before council rounds), both kept in the project folder, outside site/.
+
+What v2 is:
+- Hero rebuilt in raw Three.js 0.170.0 (replaces model-viewer): the verified ChronographWatch GLB standing on a dark disc with light pool and contact shadow, RoomEnvironment IBL, ACES tone mapping, PCFSoft shadows, GSAP intro dolly, slow cinematic pan that yields to the visitor, drag and arrow-key orbit, live second hand. The GLB loads lazily with byte-accurate progress over a dimmed door-photo poster.
+- New centerpiece section "Egy karóra, rétegenként": a second instance of the same model with a 0-100 slider that explodes it into its real layers (glass, bezel, hands, dial, crown and pushers, case back, strap), with a measured, collision-resolved HU/EN label system and clickable Assembled / Taken apart endpoints.
+- Showcase of the master's work (4 cards quoting real reviews), antique restoration spotlight with the storefront and door photos, all six real Google reviews verbatim in HU with faithful EN translations.
+- Usefulness layer: live open/lunch/closed status computed in Europe/Budapest, a hero line with today's intervals and the full address, real Google Maps directions URLs, the rating row links to the Google place page, today's row highlighted in the hours table, sticky mobile call bar with safe-area offset.
+- Metadata: canonical, Open Graph/Twitter cards and LocalBusiness JSON-LD with the verified facts. The canonical/OG slug is mintaoldalak/dioszeghy-orasmuhely/ per the BRIEF pattern; update the three URLs if publishing uses a different slug.
+
+Council: 3 rounds, all critiques by Codex gpt-6.1-sol (codex exec, full-file reviews). Round 1: load behaviour, nav fit, hero composition, drag ownership, frame discipline, arrival info, exploded honesty. Round 2: phone header, reduced-motion correctness, label layout system, settled-state rendering, editorial differentiation, failure states, metadata. Round 3 (adversarial bug hunt) found and fixed three real bugs: GLTFLoader r170 name sanitization silently breaking the exploded view's part matching (fixed via userData.name), OrbitControls' inline touch-action:none trapping phone scroll (fixed to pan-y), and a settled exploded view going blank on resize (fixed), plus completed failure-state and language-switch wiring.
+
+Verification (final): both scripts pass node --check; HU/EN dictionaries 127 keys each in exact parity; JSON-LD parses; 0 em dashes; tag balance clean; business facts exact; all CDN URLs HTTP 200; GLB part names confirmed against the file and the loader's naming rules.
+
+Still owed: one visual pass in a real browser before the link goes to Péter (not possible from the build seat; VM headless Chromium is blocked by the Hatch WebGL domain policy). Péter's own workshop photos remain the one content upgrade waiting on him; the asset ask goes out with the sample link, and the showcase/spotlight slots are ready for them.

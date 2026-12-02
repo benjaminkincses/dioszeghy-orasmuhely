@@ -1,0 +1,23 @@
+1. **Fix the phone header before adding further polish.** Give the logo `min-width:0`, prevent HU/EN from shrinking, compact the header call action at narrow widths, and scope `.nav-links + .nav-right{margin-left:0}` to desktop. Where: nav CSS, lines 88–118.
+   **Why:** Hiding the links does not make the remaining brand, language switch and call button fit 320–390px reliably; the sibling rule also defeats the intended right alignment.
+
+2. **Repair reduced-motion camera controls and resize rendering in both scenes.** Call `controls.update()` after final camera positioning, disable damping for render-on-demand, and explicitly render after resizing. Where: `initHero()` and `initExploded()`, second script.
+   **Why:** These branches never update OrbitControls: initial camera aim can be wrong, dragging applies only partial damped movement, and resizing clears the canvas without repainting.
+
+3. **Turn exploded labels into a properly laid-out annotation system.** Measure actual tag widths, clamp both axes, resolve collisions into left/right lanes, and draw leader lines back to the projected anchors. Where: `.exp-label` CSS and `updateLabels()`.
+   **Why:** The existing 72px horizontal clamp constrains only the anchor; “Korona és nyomógombok” can still clip, vertical positions remain unconstrained, and neighboring labels can overlap. This is the centerpiece’s biggest remaining visual weakness.
+
+4. **Stop spending frames on a settled exploded view.** Remove its perpetual micro-sway, render during slider easing and dragging, then stop when settled; cache label measurements and avoid rewriting unchanged transforms and opacity. Where: exploded `tick()`, `renderExp()` and `updateLabels()`.
+   **Why:** Off-screen suspension is already implemented, but an untouched visible diagram still renders continuously and writes seven label styles every frame. Deliberate stillness would also make the annotations easier to inspect.
+
+5. **Give the lower page an editorial hierarchy instead of repeating the service-card treatment.** Make showcase entries numbered rows, keep all six reviews in quieter flat panels, reserve glass and heavy shadows for the 3D centerpiece, and reduce mobile section spacing to roughly 64px; enable Fraunces optical sizing and reduce small-label tracking. Where: `.card`, `.grid-work`, `.grid-reviews`, `.sec`, heading and eyebrow rules.
+   **Why:** Services, work and reviews currently share the same rounded, glowing, lifting boxes. Distinct treatments would create rhythm and make the spotlight feel special without requiring new photography.
+
+6. **Make hours and contact one coherent arrival destination.** Highlight today’s Budapest weekday, keep each opening interval together on narrow screens, bring the existing blue-door cue beside the address, and remove the aggressive map inversion. Where: `#nyitvatartas`, `#kapcsolat`, `.hrow` and `.map-frame iframe`.
+   **Why:** Visitors currently assemble arrival information across several sections; long hours strings wrap awkwardly, while the map filter compromises recognizable street and marker colors.
+
+7. **Finish keyboard access and independent failure states.** Add clear `:focus-visible` styling, `aria-pressed` to HU/EN, a localized canvas description and keyboard rotation controls; give each scene its own error message and disable unavailable exploded controls. Where: global CSS, `applyLang()`, canvas creation and `showFallback()`.
+   **Why:** Drag-only rotation excludes keyboard users, language selection is conveyed only visually, and an exploded-scene failure currently invokes the hero fallback while leaving an empty interactive-looking diagram. Module-import failure bypasses that fallback entirely.
+
+8. **Add a deliberate search/social identity before publication.** Supply canonical and Open Graph/Twitter metadata using the final public URL and existing storefront image, plus LocalBusiness JSON-LD containing the verified name, address, telephone and split opening intervals. Where: `<head>`.
+   **Why:** The page currently has only a title and description; shared links lack a controlled preview, and the business details have no structured representation. Keep the sample’s indexing policy explicit until its production destination is settled.

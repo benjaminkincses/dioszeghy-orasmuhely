@@ -1,0 +1,16 @@
+1. **Critical: most exploded parts never move or receive labels.**  
+   Why: `findByName()` compares names containing spaces, but [GLTFLoader r170 sanitizes node names](https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/jsm/loaders/GLTFLoader.js); only `Hands` matches. Use the preserved `userData.name` and assert every required part exists. Where: `findByName()`, `PARTS`, around lines 1237 and 1461.
+
+2. **High: both canvases trap vertical scrolling on phones.**  
+   Why: [OrbitControls writes inline `touch-action:none`](https://raw.githubusercontent.com/mrdoob/three.js/r170/examples/jsm/controls/OrbitControls.js), overriding the stylesheet’s `pan-y`. Swiping across these large stages rotates the watch instead of scrolling. Restore `pan-y` after constructing controls and verify gesture cancellation. Where: both `new OrbitControls(...)` calls.
+
+3. **High: resizing a settled exploded view can leave it blank indefinitely.**  
+   Why: `setSize()` clears the drawing buffer, but the normal-motion resize handler neither renders nor resets `settleFrames`; after 90 settled frames, nothing repaints until another interaction. Where: exploded resize handler around line 1491 and render gate around line 1609.
+
+4. **High: failure recovery has an incomplete state transition.**  
+   Why: module-import failure leaves the exploded section loading forever; meanwhile, a slow hero load can trigger the watchdog fallback, then finish successfully with the fallback still covering the canvas. Add explicit readiness/failure states for both scenes and clear the fallback on success. Where: watchdog around line 1153; hero success path around line 1380.
+
+5. **Medium: changing language leaves stale canvas descriptions and label positioning.**  
+   Why: `applyLang()` never updates existing canvas aria-labels or invalidates exploded rendering. Translated tags change width immediately, but a settled scene—and especially reduced-motion mode—keeps the old positioning until interaction. Notify both scenes on language changes and redraw/recalculate labels. Where: `applyLang()`, `baseRenderer()`, `updateLabels()`.
+
+No files edited. Findings are based on the complete source, local GLB metadata, and the pinned Three.js implementation; phone rendering still needs browser verification.
