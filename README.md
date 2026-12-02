@@ -6,7 +6,7 @@ Hungarian and English, built around an interactive 3D chronograph, and it is
 written to do one job: turn a visitor into a phone call, a visit, or a quote
 request.
 
-Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhely/
+Live: https://benjaminkincses.github.io/dioszeghy-orasmuhely/ — published from `main` by `.github/workflows/pages.yml` (`npm run verify` gates every deploy).
 
 ## What is on the page
 
@@ -28,8 +28,9 @@ Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhel
 
 - `site/index.html` — the whole page: markup and structured data.
 - `site/assets/css/site.css` — the design system (paper/ink, hairlines, type scale).
-- `site/assets/fonts/` — 14 self-hosted woff2 files (Instrument Serif, IBM Plex Sans
-  and Mono, Latin + Latin-ext, 246 kB). No font CDN at runtime.
+- `site/assets/fonts/` — 11 self-hosted woff2 files: Fraunces (variable, opsz axis,
+  roman + italic), Schibsted Grotesk (400/500/600) and DM Mono (figures), Latin and
+  Latin-ext, 327 kB. No font CDN at runtime.
 - `site/assets/js/ui.js` — built bundle of `src/ui.js` (language, hours, form,
   reveals, map).
 - `site/assets/js/experience.js` — built bundle of `src/experience.js` (Three.js
@@ -43,6 +44,16 @@ Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhel
 - `scripts/check.mjs` — static pre-flight checks (`npm run check`).
 - `BRIEF.md` — the verified facts about the shop.
 - `assets/` — source material (shop photos, `reviews-google.md`).
+
+## Type and colour
+
+Display: **Fraunces** — a variable serif with an optical-size axis, so the 178 px
+headline and the 24 px review questions are drawn differently rather than scaled.
+Text: **Schibsted Grotesk**. Figures: **DM Mono**, used only for times and plate
+numbers. Palette: paper `#F5F0E7`, ink `#14110D`, and one blue `#1D3A8F` taken from the
+shop's own paint (the masthead is painted `#142C6D`, the sign board) — the door and the "ÓRÁS" sign are that blue, so the accent is
+the shop, not a designer's default. There is a single tonal rupture on the page:
+the reviews print white-on-ink, edge to edge.
 
 ## Imagery
 

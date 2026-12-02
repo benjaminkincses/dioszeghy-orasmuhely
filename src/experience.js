@@ -414,10 +414,10 @@ async function initExploded() {
     if ('environmentIntensity' in scene) scene.environmentIntensity = 0.55;
 
     const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 120);
-    camera.position.set(0.6, 1.5, 20.4);
+    camera.position.set(0.4, 1.0, 18.2);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.target.set(0.55, 0.0, -0.6);
+    controls.target.set(0.0, 0.3, -0.6);
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.enablePan = false;
@@ -451,13 +451,13 @@ async function initExploded() {
        direction in the dial plane, so the layers read from any angle. */
     const v = (x, y, z) => ({ x: x, y: y, z: z });
     const PARTS = [
-      { key: 'glass', side: 'right', nodes: [['Glass Face', v(4.4, 3.6, 0.6)]] },
-      { key: 'bezel', side: 'right', nodes: [['Bezel Frame', v(2.4, 1.2, 0.7)]] },
-      { key: 'buttons', side: 'right', nodes: [['Button Metal', v(4.7, -1.3, 0.5)], ['Button Plastic', v(4.7, -1.3, 0.5)]] },
-      { key: 'hands', side: 'right', nodes: [['Hands', v(1.3, 4.9, 0.8)]] },
-      { key: 'dial', side: 'left', nodes: [['Watch Face', v(-2.5, 3.5, 0.5)]] },
-      { key: 'back', side: 'left', nodes: [['Backplate Khronos', v(-5.6, 1.3, 0.4)]], spin: [Math.PI / 2, 0, 0] },
-      { key: 'band', side: 'left', nodes: [['Band Plastic', v(-1.9, -2.3, 0.3)], ['Band Carbon Fiber', v(-1.9, -2.3, 0.3)], ['Clasp DGG', v(-4.2, -1.6, 0.2)]] }
+      { key: 'glass', side: 'right', nodes: [['Glass Face', v(6.4, 3.2, 0.6)]] },
+      { key: 'bezel', side: 'right', nodes: [['Bezel Frame', v(3.5, 1.1, 0.7)]] },
+      { key: 'buttons', side: 'right', nodes: [['Button Metal', v(6.8, -1.2, 0.5)], ['Button Plastic', v(6.8, -1.2, 0.5)]] },
+      { key: 'hands', side: 'right', nodes: [['Hands', v(1.9, 4.4, 0.8)]] },
+      { key: 'dial', side: 'left', nodes: [['Watch Face', v(-3.6, 3.2, 0.5)]] },
+      { key: 'back', side: 'left', nodes: [['Backplate Khronos', v(-8.1, 1.2, 0.4)]] },
+      { key: 'band', side: 'left', nodes: [['Band Plastic', v(-2.8, -2.1, 0.3)], ['Band Carbon Fiber', v(-2.8, -2.1, 0.3)], ['Clasp DGG', v(-6.1, -1.4, 0.2)]] }
     ];
     const movers = [];
     PARTS.forEach(part => {
@@ -480,20 +480,34 @@ async function initExploded() {
     /* the glass is transmissive; against bare paper it turns into a white
        disc, so in the diagram it becomes a pale sheet you can see through */
     const glassNode = findByName(clone, 'Glass Face');
+    const glassMats = [];
     if (glassNode) {
       glassNode.traverse(o => {
         if (!o.isMesh) return;
         const m = o.material.clone();
         m.transparent = true;
-        m.opacity = 0.4;
+        m.opacity = 0.5;
         m.depthWrite = false;
         m.side = THREE.DoubleSide;
         if ('transmission' in m) m.transmission = 0;
         if ('metalness' in m) m.metalness = 0;
         if ('roughness' in m) m.roughness = 0.05;
-        if (m.color) m.color.set(0xd7ddd6);
+        if (m.color) m.color.set(0xc4bcae);
         o.material = m;
         o.renderOrder = 2;
+        glassMats.push(m);
+      });
+    }
+
+    /* the case back is modelled lying on its own axis and single-sided;
+       in the diagram it turns to face the reader */
+    const backNode = findByName(clone, 'Backplate Khronos');
+    if (backNode) {
+      backNode.traverse(o => {
+        if (!o.isMesh) return;
+        const m = o.material.clone();
+        m.side = THREE.DoubleSide;
+        o.material = m;
       });
     }
 
@@ -605,8 +619,8 @@ async function initExploded() {
         const elm = labelEls[part.key];
         if (!elm || !part.anchorLocal) return;
         v3.copy(part.anchorLocal);
-        v3.x += easeT * part.anchorOff.x;
-        v3.y += easeT * part.anchorOff.y;
+        v3.x += easeT * part.anchorOff.x * fx.sx;
+        v3.y += easeT * part.anchorOff.y * fx.sy;
         v3.z += easeT * part.anchorOff.z;
         v3.applyMatrix4(pivot.matrixWorld);
         v3.project(camera);
@@ -679,12 +693,37 @@ async function initExploded() {
       });
     }
 
+    /* the fan is ~18 units wide and ~10 tall. A tall, narrow canvas would clip
+       it, so on portrait stages the fan is squeezed horizontally and opened up
+       vertically — the same diagram, re-stacked for the shape of the screen. */
+    function framing() {
+      const w = renderer.domElement.clientWidth || 1;
+      const h = renderer.domElement.clientHeight || 1;
+      const aspect = Math.max(0.5, w / h);
+      const portrait = clamp((1.75 - aspect) / 0.75, 0, 1);
+      const sx = 1 - 0.42 * portrait;
+      const sy = 1 + 0.22 * portrait;
+      const dist = Math.max(18.5, (17.9 * sx + 3) / (0.6498 * aspect));
+      return { sx, sy, dist };
+    }
+
+    let fx = { sx: 1, sy: 1, dist: 18.5 };
     function renderExp() {
       const easeT = shownT * shownT * (3 - 2 * shownT);
+      glassMats.forEach(m => { m.opacity = 0.05 + 0.45 * easeT; });
+      fx = framing();
+      const { sx, sy, dist } = fx;
+      // Keep the visitor's orbit angle, but keep camera distance tracking the
+      // exploded amount so the 100% view still fits. Zoom is disabled, so the
+      // dolly is the only thing that sets distance; the assembled view sits at
+      // 73.5 % of whatever distance the current canvas shape needs.
+      const off = camera.position.clone().sub(controls.target);
+      off.setLength(dist * (0.735 + 0.265 * easeT));
+      camera.position.copy(controls.target).add(off);
       movers.forEach(item => {
         item.node.position.set(
-          item.base.x + easeT * item.off.x,
-          item.base.y + easeT * item.off.y,
+          item.base.x + easeT * item.off.x * fx.sx,
+          item.base.y + easeT * item.off.y * fx.sy,
           item.base.z + easeT * item.off.z
         );
         item.node.quaternion.copy(item.q0).slerp(item.q1, easeT);

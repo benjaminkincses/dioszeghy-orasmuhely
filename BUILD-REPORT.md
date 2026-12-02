@@ -162,3 +162,55 @@ runs the real 3D bundle with a WebGL surface (0 console errors, 24 478 draw call
 7 labels, slider at 100 %); a bilingual DOM test covers language switch, quote mailto,
 map injection, service pre-selection, menu state and JSON-LD; screenshots at 1440×1000
 and 390×844 confirm no horizontal overflow (`scrollWidth` 390) and no page errors.
+
+## v5 — the type and the grid do the work
+
+The v4 page was in the right material but still wore one costume: twelve sections of
+mono eyebrow, hairline, serif headline, bordered plate. v5 removes the costume and
+gives the page a voice.
+
+- **New type.** Fraunces (variable, optical-size axis, roman + italic) for display,
+  Schibsted Grotesk for reading, DM Mono only for figures — 11 woff2 files, 327 kB,
+  still self-hosted. Every uppercase, letter-spaced mono label is gone; labels are
+  sentence-case grotesk at 13 px. The italic accent words are now real Fraunces
+  italics in terracotta, not colour-swapped parentheses.
+- **The masthead is the sign.** The sticky bar is painted the shop's deep blue
+  (`#142C6D`) with paper lettering, quoting the "ÓRÁS" board above the door — so the
+  blue is the first thing on screen, not a 13 px detail. The page below stays paper.
+- **One accent, one rupture.** The accent is the shop's own paint: `#1D3A8F`,
+  sampled from the blue door and the "ÓRÁS" sign rather than picked from a
+  designer's palette (an interim terracotta version was dropped once the
+  photographs settled the question). The reviews section flips to ink,
+  full-bleed, white type, with the 4,6 set at 112 px. That is the only dark surface
+  on the page, which is what makes it read as a decision.
+- **Fewer boxes, fewer marks.** Crop marks, plate numbers, the ruler ticks, the
+  section eyebrows, the bracketed view tabs, the boxed shop card and the bordered
+  photo frames are all gone. The map keeps a hairline and nothing else.
+- **Hero.** The headline is set at `clamp(54px, 12.4vw, 178px)` with -.048em
+  tracking; the plate breaks the grid to the right edge of the viewport, so the
+  section has one intentional asymmetric gesture instead of a centred column.
+- **Anatomy re-staged.** The fan is 45 % wider and the camera 12 % closer, so the
+  parts fill the plate instead of floating in it. The case back was invisible in
+  every earlier version: it is modelled single-sided, so it only appeared once the
+  material was made double-sided; the glass is a 50 % warm sheet, not a white disc.
+  The still under the canvas was re-captured from the same camera, so fallback and
+  live view agree. On a portrait stage the fan is squeezed horizontally and opened
+  vertically by the same easing, so phones get the whole diagram instead of a
+  cropped middle; the camera distance is solved from the canvas aspect rather than
+  fixed, and a second still (`anatomy-render-m-700`) matches the phone framing.
+  The camera also dollies: 13.4 units when the watch is assembled,
+  18.2 when it is spread out, so the opening state is a portrait rather than a diagram
+  seen from across the room; the glass fades from 5 % to 50 % opacity over the same
+  curve, so the assembled dial stays legible.
+- **Details.** Time ranges no longer wrap mid-range, the phone number drops out of
+  the hero CTA on phones so both buttons stay on one line, photo captions lost their
+  roman numerals, and the footer credits the typefaces that are actually used. On
+  the phone pass: body type 16.5 px, a masthead that fits 360 px without pushing the
+  page sideways, a 20 px wordmark, and the anatomy plate 360 px tall. The door
+  photograph is credited to the shop, which is where it came from.
+
+Verification in v5: `npm run check` green (179 strings, 2 languages); real-browser
+passes at 1440×1000 and 390×844 with zero page errors and `scrollWidth` 390 on a
+390 px viewport; the 3D scene initialises, explodes to 100 % and draws its seven
+labels; jsdom test covers the language switch, quote mailto, map injection and
+JSON-LD.

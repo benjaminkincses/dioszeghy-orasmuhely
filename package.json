@@ -5,7 +5,7 @@
   "description": "Di\u00f3szeghy P\u00e9ter \u00d3r\u00e1sm\u0171hely sample website",
   "scripts": {
     "build": "node build.cjs",
-    "serve": "python3 -m http.server 8080 --directory site",
+    "serve": "python3 scripts/serve.py 8080",
     "check": "node scripts/check.mjs",
     "verify": "npm run build && npm run check"
   },
@@ -13,6 +13,9 @@
     "three": "0.170.0"
   },
   "devDependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource/dm-mono": "^5.3.0",
+    "@fontsource/schibsted-grotesk": "^5.3.0",
     "esbuild": "0.25.0"
   }
 }
