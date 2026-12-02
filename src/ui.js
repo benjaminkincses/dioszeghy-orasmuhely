@@ -1,6 +1,7 @@
 import './showcase.js';
 import { initHours } from './hours.js';
 import { initContact } from './contact.js';
+import { initMap } from './map.js';
 
 const languagePicker = document.querySelector('.lang-switch');
 const menuButton = document.querySelector('.menu-button');
@@ -94,4 +95,5 @@ let savedLanguage;
 try { savedLanguage = localStorage.getItem('dio-lang'); } catch { /* Keep the Hungarian default. */ }
 initContact();
 initHours();
+initMap();
 if (savedLanguage === 'en') setLanguage('en');

@@ -29,7 +29,7 @@
     <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg" />
     <link rel="preload" href="assets/fonts/fraunces-latin-var-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="assets/css/site.css?v=8" />
-    <link rel="stylesheet" href="assets/css/visit.css?v=4" />
+    <link rel="stylesheet" href="assets/css/visit.css?v=5" />
     <link rel="stylesheet" href="assets/css/showcase.css?v=3" />
     <script type="application/ld+json">
       {
@@ -66,7 +66,7 @@
         ]
       }
     </script>
-    <script defer src="assets/js/ui.js?v=9"></script>
+    <script defer src="assets/js/ui.js?v=10"></script>
   </head>
   <body id="top">
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" focusable="false">
@@ -337,15 +337,12 @@
         </div>
         <div class="wrap">
           <div class="visit-map">
-            <iframe
-              src="https://www.openstreetmap.org/export/embed.html?bbox=19.036046%2C47.525322%2C19.042046%2C47.531322&amp;layer=mapnik&amp;marker=47.528322%2C19.039046"
-              loading="eager"
-              allowfullscreen
-              referrerpolicy="no-referrer-when-downgrade"
-              title="Térkép: Diószeghy Péter Órás, 1036 Budapest, Lajos utca 43."
+            <div
+              class="visit-map-canvas"
+              id="visit-map-canvas"
               aria-label="Térkép: Diószeghy Péter Órás, 1036 Budapest, Lajos utca 43."
               data-en-aria="Map: Péter Diószeghy Watchmaker, 43 Lajos utca, 1036 Budapest"
-            ></iframe>
+            ></div>
             <button class="visit-map-cover" type="button">
               <span data-en="Click to use the map">Kattintson a térkép használatához</span>
             </button>
