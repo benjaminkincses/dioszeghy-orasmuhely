@@ -6,7 +6,7 @@ Hungarian and English, built around an interactive 3D chronograph, and it is
 written to do one job: turn a visitor into a phone call, a visit, or a quote
 request.
 
-Live preview: https://benjaminkincses.github.io/mintaoldalak/dioszeghy-orasmuhely/
+Live: https://benjaminkincses.github.io/dioszeghy-orasmuhely/ — published from `main` by `.github/workflows/pages.yml` (`npm run verify` gates every deploy).
 
 ## What is on the page
 
