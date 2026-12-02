@@ -560,7 +560,7 @@ async function initExploded() {
     }
     if (labA) labA.addEventListener('click', () => goTo(0));
     if (labE) labE.addEventListener('click', () => goTo(100));
-    addKeyboardOrbit(camera, controls, renderer.domElement, () => { settleFrames = 0; cancelDemo(); });
+    addKeyboardOrbit(camera, controls, renderer.domElement, () => { userMoved = true; settleFrames = 0; cancelDemo(); });
 
     function startDemo() {
       if (reduceMotion) { goTo(shownT > 0.5 ? 0 : 100); return; }
