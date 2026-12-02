@@ -4,7 +4,7 @@
    unbalanced markup, broken asset paths, missing translations,
    invalid structured data, CSS brace damage and a malformed 3D model. */
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,119 +18,147 @@ const note = msg => notes.push(msg);
 /* ------------------------------------------------------------------ HTML */
 const html = read('site/index.html');
 
+const SITE = resolve(ROOT, 'site');
+const INDEX = resolve(SITE, 'index.html');
+const PAGE_URL = new URL('https://benjaminkincses.github.io/dioszeghy-orasmuhely/');
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const stack = [];
-const tagErrors = [];
+const elements = [];
+const ids = new Set();
+const markup = html.replace(/<!--[\s\S]*?-->|(<(script|style)\b[^>]*>)([\s\S]*?)(<\/\2\s*>)/gi,
+  (whole, start, tag, body, close) => start ? start + ' '.repeat(body.length) + close : ' '.repeat(whole.length));
 const tagRe = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g;
-for (const m of html.matchAll(tagRe)) {
-  const [, closing, rawTag, , selfClose] = m;
+const attrRe = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'<>`=]+)))?/g;
+for (const match of markup.matchAll(tagRe)) {
+  const [, closing, rawTag, rawAttrs, selfClose] = match;
   const tag = rawTag.toLowerCase();
-  if (VOID.has(tag) || selfClose) continue;
-  if (!closing) stack.push(tag);
-  else if (stack[stack.length - 1] === tag) stack.pop();
-  else {
-    tagErrors.push(`unexpected </${tag}> (open: ${stack.slice(-4).join(' > ')})`);
-    const idx = stack.lastIndexOf(tag);
-    if (idx >= 0) stack.length = idx;
+  if (closing) {
+    if (stack.at(-1)?.tag !== tag) {
+      fail(`unexpected </${tag}> (open: ${stack.slice(-4).map(el => el.tag).join(' > ')})`);
+      continue;
+    }
+    const el = stack.pop();
+    el.body = html.slice(el.start, match.index);
+    continue;
   }
+  const attrs = new Map();
+  for (const [, name, double, single, plain] of rawAttrs.matchAll(attrRe)) {
+    const key = name.toLowerCase();
+    if (attrs.has(key)) fail(`duplicate ${key} on <${tag}>`);
+    attrs.set(key, double ?? single ?? plain ?? '');
+  }
+  const id = attrs.get('id');
+  if (id) {
+    if (ids.has(id)) fail(`duplicate id: ${id}`);
+    ids.add(id);
+  }
+  const el = { tag, attrs, body: '', start: match.index + match[0].length };
+  elements.push(el);
+  if (!VOID.has(tag) && !selfClose) stack.push(el);
 }
-if (tagErrors.length) tagErrors.slice(0, 5).forEach(fail);
-if (stack.length) fail(`unclosed tags: ${stack.slice(-6).join(', ')}`);
-
-const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
-const dupIds = [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))];
-if (dupIds.length) fail(`duplicate ids: ${dupIds.join(', ')}`);
-
-/* --------------------------------------------------------------- CSS */
-const styleBlocks = [...html.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(m => m[1]);
-/* the page keeps its design system in an external sheet: read that too */
-const cssFiles = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)]
-  .map(m => m[1])
-  .filter(href => /^assets\//.test(href));
-for (const file of cssFiles) {
-  if (!existsSync(resolve(ROOT, 'site', file.split(/[?#]/)[0]))) fail(`missing stylesheet: ${file}`);
-  else styleBlocks.push(read('site/' + file.split(/[?#]/)[0]));
-}
-let cssMissing = 0;
-for (const css of styleBlocks) {
-  const stripped = css.replace(/"[^"]*"/g, '""').replace(/'[^']*'/g, "''").replace(/\/\*[\s\S]*?\*\//g, '');
-  const open = (stripped.match(/{/g) || []).length;
-  const close = (stripped.match(/}/g) || []).length;
-  if (open !== close) { fail(`CSS brace mismatch (${open} open vs ${close} close)`); break; }
-}
-// rules that reference a class the page never uses (typos, dead styling)
-const cssText = styleBlocks.join('\n');
-const classAttrs = [...html.matchAll(/class="([^"]+)"/g)].flatMap(m => m[1].split(/\s+/)).filter(Boolean);
-const usedClasses = new Set(classAttrs);
-const cssClasses = new Set([...cssText.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map(m => m[1]));
-const stateClasses = new Set(['on', 'off', 'open', 'in', 'js', 'loaded', 'show', 'playing', 'scrolled', 'menu-open', 'exp-narrow', 'sr-only', 'today', 'w3', 'org', 'clippy']);
-const unstyled = [...usedClasses].filter(c => !cssClasses.has(c) && !c.startsWith('fa'));
-if (unstyled.length) note(`classes without CSS rules: ${unstyled.join(', ')}`);
-void cssMissing;
+if (stack.length) fail(`unclosed tags: ${stack.map(el => el.tag).slice(-6).join(', ')}`);
 
 /* ------------------------------------------------------------ assets */
-const styleText = styleBlocks.join('\n');
-const refs = new Set();
-for (const m of html.matchAll(/(?:src|href|poster|imagesrcset|srcset)="([^"]+)"/g)) {
-  for (const part of m[1].split(',')) {
-    const url = part.trim().split(/\s+/)[0];
-    if (!/^(assets\/|\.\/)/.test(url)) continue;
-    refs.add(url);
+const styleBlocks = [];
+const rel = (el, name) => (el.attrs.get('rel') || '').toLowerCase().split(/\s+/).includes(name);
+function checkReference(ref, source, checkFragment = false) {
+  if (!ref) return;
+  let url, file, fragment;
+  try {
+    const sourceUrl = new URL(relative(SITE, source).split(sep).join('/'), PAGE_URL);
+    url = new URL(ref.replace(/&amp;/g, '&'), sourceUrl);
+    if (url.origin !== PAGE_URL.origin) return;
+    if (!url.pathname.startsWith(PAGE_URL.pathname)) {
+      fail(`reference outside project site: ${ref} (${relative(SITE, source)})`);
+      return;
+    }
+    const path = decodeURIComponent(url.pathname.slice(PAGE_URL.pathname.length));
+    file = resolve(SITE, path.endsWith('/') || !path ? path + 'index.html' : path);
+    fragment = decodeURIComponent(url.hash.slice(1));
+  } catch {
+    fail(`invalid URL: ${ref} (${relative(SITE, source)})`);
+    return;
+  }
+  if (!existsSync(file)) fail(`missing asset: ${ref} (${relative(SITE, source)})`);
+  if (checkFragment && file === INDEX && fragment && !ids.has(fragment)) fail(`missing fragment: #${fragment}`);
+  return file;
+}
+function isWatchFile(ref) {
+  return /(?:^|\/)(?:experience\.js|watch\.glb)(?:[?#]|$)/i.test(ref);
+}
+for (const el of elements) {
+  const { tag, attrs } = el;
+  for (const name of ['src', 'href', 'xlink:href', 'poster', 'srcset', 'imagesrcset']) {
+    if (!attrs.has(name)) continue;
+    const value = attrs.get(name);
+    const urls = name.endsWith('srcset') ? value.split(',').map(part => part.trim().split(/\s+/)[0]) : [value];
+    for (const url of urls) {
+      const file = checkReference(url, INDEX, name.endsWith('href'));
+      if (isWatchFile(url) && (['src', 'poster', 'srcset', 'imagesrcset'].includes(name) ||
+          tag === 'link' && ['preload', 'modulepreload', 'prefetch'].some(key => rel(el, key)))) {
+        fail(`3D must load on request: ${url}`);
+      }
+      if (file && tag === 'link' && name === 'href' && rel(el, 'stylesheet') && existsSync(file)) {
+        styleBlocks.push({ source: file, css: readFileSync(file, 'utf8') });
+      }
+    }
+  }
+  if (tag === 'style') styleBlocks.push({ source: INDEX, css: el.body });
+  if (attrs.has('style')) styleBlocks.push({ source: INDEX, css: attrs.get('style') });
+}
+
+/* --------------------------------------------------------------- CSS */
+for (const { source, css } of styleBlocks) {
+  const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const stripped = rules.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, '');
+  const open = (stripped.match(/{/g) || []).length;
+  const close = (stripped.match(/}/g) || []).length;
+  if (open !== close) fail(`CSS brace mismatch in ${relative(SITE, source)} (${open} open vs ${close} close)`);
+  for (const [, double, single, plain] of rules.matchAll(/url\(\s*(?:"([^"]+)"|'([^']+)'|([^)]*?))\s*\)/gi)) {
+    const url = (double ?? single ?? plain).trim();
+    checkReference(url, source);
+    if (isWatchFile(url)) fail(`3D must load on request: ${url}`);
   }
 }
-for (const m of styleText.matchAll(/url\((['"]?)([^)'"]+)\1\)/g)) {
-  const url = m[2].trim();
-  if (/^(assets\/|\.\/)/.test(url)) refs.add(url);
-}
-for (const ref of refs) {
-  const file = ref.split(/[?#]/)[0];   // ?v= cache-busting is not part of the path
-  if (!existsSync(resolve(ROOT, 'site', file))) fail(`missing asset: ${ref}`);
-}
+const cssText = styleBlocks.map(block => block.css).join('\n');
+const usedClasses = new Set(elements.flatMap(el => (el.attrs.get('class') || '').split(/\s+/)).filter(Boolean));
+const cssClasses = new Set([...cssText.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map(m => m[1]));
+const unstyled = [...usedClasses].filter(c => !cssClasses.has(c) && !c.startsWith('fa'));
+if (unstyled.length) note(`classes without CSS rules: ${unstyled.join(', ')}`);
 
 /* ------------------------------------------------------- translations */
-const ui = read('src/ui.js');
-const dictStart = ui.indexOf('var I18N = ');
-const dictEnd = ui.indexOf('var HTML_KEYS');
-if (dictStart < 0 || dictEnd < 0) fail('cannot locate the I18N dictionary in src/ui.js');
-else {
-  const rawDict = ui.slice(dictStart + 'var I18N = '.length, dictEnd);
-  const literal = rawDict.slice(0, rawDict.lastIndexOf('}') + 1);
-  let dict;
-  try {
-    dict = new Function(`return (${literal});`)();
-  } catch (e) {
-    fail(`I18N dictionary is not valid JS: ${e.message}`);
+if (elements.find(el => el.tag === 'html')?.attrs.get('lang') !== 'hu') fail('default page language must be Hungarian');
+const pairs = { 'data-en-aria': 'aria-label', 'data-en-alt': 'alt', 'data-en-placeholder': 'placeholder' };
+let translations = 0;
+for (const { tag, attrs, body } of elements) {
+  if (attrs.has('data-en')) {
+    const text = body.replace(/<[^>]*>/g, '').trim();
+    if (!text || !attrs.get('data-en').trim()) fail(`missing Hungarian or English text on <${tag}>`);
+    if ((text + attrs.get('data-en')).includes('\u2014')) fail(`em dash in bilingual text on <${tag}>`);
+    translations++;
   }
-  if (dict) {
-    const langs = Object.keys(dict);
-    if (!langs.includes('hu') || !langs.includes('en')) fail(`expected hu+en dictionaries, found ${langs.join(', ')}`);
-    const used = [...new Set(['data-i18n', 'data-i18n-html', 'data-i18n-aria', 'data-i18n-ph']
-      .flatMap(attr => [...html.matchAll(new RegExp(attr + '="([^"]+)"', 'g'))].map(m => m[1])))];
-    for (const lang of langs) {
-      const missing = used.filter(k => !dict[lang][k]);
-      if (missing.length) fail(`${lang}: missing ${missing.length} translations (${missing.slice(0, 6).join(', ')})`);
+  for (const [en, hu] of Object.entries(pairs)) {
+    if (attrs.has(en)) {
+      if (!attrs.get(hu)?.trim() || !attrs.get(en).trim()) fail(`missing ${hu} or ${en} on <${tag}>`);
+      translations++;
+    } else if (attrs.get(hu)?.trim()) {
+      // Brand names and language selectors keep their own names in either locale.
+      const fixedName = hu === 'aria-label' && (attrs.has('data-lang') || attrs.get(hu) === 'Diószeghy Péter Órás');
+      if (!fixedName) fail(`missing ${en} on <${tag}>`);
     }
-    // keys rendered as HTML must really contain markup, plain keys must not
-    const htmlKeys = [...html.matchAll(/data-i18n-html="([^"]+)"/g)].map(m => m[1]);
-    for (const k of htmlKeys) {
-      if (!/<[a-z]/.test(dict.hu[k] || '')) fail(`data-i18n-html used for plain text key: ${k}`);
-    }
-    const emDash = Object.entries(dict.hu).filter(([, v]) => /—/.test(v)).map(([k]) => k);
-    if (emDash.length) fail(`em dash in Hungarian copy: ${emDash.join(', ')}`);
-    const hu = Object.keys(dict.hu || {}), en = Object.keys(dict.en || {});
-    const drift = [...hu.filter(k => !en.includes(k)), ...en.filter(k => !hu.includes(k))];
-    if (drift.length) fail(`translation keys out of sync: ${drift.slice(0, 6).join(', ')}`);
-    note(`${used.length} translated strings across ${langs.length} languages`);
   }
 }
+if (!translations) fail('no English translations found');
+else note(`${translations} bilingual text and attribute pairs`);
 
 /* ------------------------------------------------------ structured data */
-const ldJson = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+const ldJson = elements.filter(el => el.tag === 'script' && el.attrs.get('type') === 'application/ld+json');
 if (!ldJson.length) fail('no JSON-LD structured data found');
-ldJson.forEach((block, i) => {
+ldJson.forEach(({ body }, i) => {
   try {
-    const data = JSON.parse(block);
-    const types = (data['@graph'] || [data]).map(n => n['@type']).flat();
+    const data = JSON.parse(body);
+    const types = (data['@graph'] || [data]).flatMap(node => node['@type'] || []);
+    if (!types.length) fail(`JSON-LD #${i + 1} has no entity types`);
     note(`JSON-LD #${i + 1}: ${types.join(', ')}`);
   } catch (e) {
     fail(`JSON-LD #${i + 1} is invalid: ${e.message}`);
