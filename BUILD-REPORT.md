@@ -174,6 +174,9 @@ gives the page a voice.
   still self-hosted. Every uppercase, letter-spaced mono label is gone; labels are
   sentence-case grotesk at 13 px. The italic accent words are now real Fraunces
   italics in terracotta, not colour-swapped parentheses.
+- **The masthead is the sign.** The sticky bar is painted the shop's deep blue
+  (`#142C6D`) with paper lettering, quoting the "ÓRÁS" board above the door — so the
+  blue is the first thing on screen, not a 13 px detail. The page below stays paper.
 - **One accent, one rupture.** The accent is the shop's own paint: `#1D3A8F`,
   sampled from the blue door and the "ÓRÁS" sign rather than picked from a
   designer's palette (an interim terracotta version was dropped once the

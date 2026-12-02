@@ -331,6 +331,23 @@ p:last-child { margin-bottom: 0; }
 .lang button[aria-pressed='true'] { color: var(--ink); border-bottom-color: var(--ink); }
 .lang .sep { font: 10px/1 var(--label); color: var(--ink-3); }
 
+/* the masthead quotes the shop's own sign: a blue board with paper lettering */
+.masthead {
+  background: var(--accent-2);
+  border-bottom: 0;
+  color: #f6f1e8;
+  --ink: #f6f1e8;
+  --ink-2: rgba(246, 241, 232, .84);
+  --ink-3: rgba(246, 241, 232, .64);
+  --rule-2: rgba(246, 241, 232, .38);
+  --rule-3: rgba(246, 241, 232, .6);
+  --blue: #f6f1e8;
+  --accent: #f6f1e8;
+}
+.masthead :focus-visible { outline-color: #f6f1e8; }
+.masthead .nav a[aria-current='true'] { border-bottom-color: #f6f1e8; }
+.masthead .menu-btn { border-color: rgba(246, 241, 232, .42); }
+
 .menu-btn {
   display: none;
   align-items: center;

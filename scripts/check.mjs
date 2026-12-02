@@ -48,8 +48,8 @@ const cssFiles = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)
   .map(m => m[1])
   .filter(href => /^assets\//.test(href));
 for (const file of cssFiles) {
-  if (!existsSync(resolve(ROOT, 'site', file))) fail(`missing stylesheet: ${file}`);
-  else styleBlocks.push(read('site/' + file));
+  if (!existsSync(resolve(ROOT, 'site', file.split(/[?#]/)[0]))) fail(`missing stylesheet: ${file}`);
+  else styleBlocks.push(read('site/' + file.split(/[?#]/)[0]));
 }
 let cssMissing = 0;
 for (const css of styleBlocks) {
@@ -83,7 +83,8 @@ for (const m of styleText.matchAll(/url\((['"]?)([^)'"]+)\1\)/g)) {
   if (/^(assets\/|\.\/)/.test(url)) refs.add(url);
 }
 for (const ref of refs) {
-  if (!existsSync(resolve(ROOT, 'site', ref))) fail(`missing asset: ${ref}`);
+  const file = ref.split(/[?#]/)[0];   // ?v= cache-busting is not part of the path
+  if (!existsSync(resolve(ROOT, 'site', file))) fail(`missing asset: ${ref}`);
 }
 
 /* ------------------------------------------------------- translations */
