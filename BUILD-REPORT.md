@@ -115,7 +115,7 @@ Verification in v3:
 - `npm run check` (new, `scripts/check.mjs`): markup balance, duplicate ids, CSS brace
   balance, every referenced asset on disk, 189 translated strings in HU/EN parity,
   JSON-LD parse, GLB magic/extensions/variant and part-name presence. All pass.
-- `sit` harness (screenshot-free): the real `experience.js` bundle is executed inside jsdom
+- Screenshot-free harness: the real `experience.js` bundle is executed inside jsdom
   with a WebGL2 surface and the model served from disk. Both scenes initialise with zero
   console errors, the hero canvas fades in, the exploded demo runs to 100 % with 7 labels
   visible, and the reduced-motion branch renders too.
