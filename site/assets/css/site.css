@@ -69,6 +69,7 @@ a { color: inherit; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid #3374b3; outline-offset: 4px; }
 [id] { scroll-margin-block-start: 5.5rem; }
+section[id], #nyitvatartas, #ajanlat { scroll-margin-top: 6.5rem; }
 #main:focus { outline: 0; }
 ::selection { color: #172755; background: #d3ddf2; }
 .wrap { width: min(71rem, calc(100% - var(--gutter) * 2)); margin-inline: auto; }
@@ -146,6 +147,9 @@ a { color: inherit; }
 .footer-main, .footer-end { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .footer-main { padding-block: 1.6rem; }
 .footer nav { display: flex; flex-wrap: wrap; gap: .7rem 1.4rem; }
+.footer-contact { display: flex; flex-wrap: wrap; gap: .35rem 1.6rem; padding-block: 1rem; border-top: 1px solid var(--line); font-size: .94rem; color: var(--muted); }
+.footer-phone { font-weight: 600; color: var(--navy); text-decoration: none; }
+.footer-phone:hover { text-decoration: underline; text-underline-offset: .24em; }
 .footer-end { padding-block: .8rem 1.2rem; color: var(--muted); border-top: 1px solid var(--line); }
 .footer-end small { font-size: .8rem; }
 @media (max-width: 930px) {

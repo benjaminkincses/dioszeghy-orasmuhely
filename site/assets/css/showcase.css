@@ -28,6 +28,7 @@
 .watch-settings input[type=range] {width:100%;margin:0;min-height:2.75rem;accent-color:#e4c997;cursor:ew-resize;}
 .watch-interaction {border-top:1px solid #50616b;padding-top:.45rem;display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-size:.8rem;line-height:1.4;color:#cdd4d6;}
 .watch-interaction button {border:0;background:transparent;text-decoration:underline;text-underline-offset:.2em;flex:none;padding-inline:.15rem;}
+.watch-actions {display:flex;gap:.9rem;flex:none;align-items:center;}
 .watch-study :is(button,select,input,a,canvas):focus-visible {outline:3px solid #4f87c4;outline-offset:3px;}
 .watch-study canvas:focus-visible {outline-offset:-4px;}
 @media (max-width:750px) {.watch-study__inner {grid-template-columns:1fr;gap:1.8rem;}.watch-study__intro h2 {font-size:clamp(2.3rem,7vw,3.8rem);}.watch-study__intro p {max-width:53ch;}}

@@ -19,11 +19,25 @@ const presets = {
 };
 
 let modelRequest;
-async function loadWatch() {
-  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const gltf = await loader.loadAsync(new URL('assets/watch.glb', document.baseURI).href);
-  const materials = await gltf.parser.getDependencies('material');
-  return { gltf, materials };
+let progressListener;
+function requestModel() {
+  if (!modelRequest) {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    modelRequest = (async () => {
+      const gltf = await loader.loadAsync(new URL('assets/watch.glb', document.baseURI).href, event => {
+        if (progressListener && event.total) progressListener(event.loaded / event.total);
+      });
+      const materials = await gltf.parser.getDependencies('material');
+      return { gltf, materials };
+    })().catch(error => { modelRequest = undefined; throw error; });
+  }
+  return modelRequest;
+}
+
+// Warms the model in the background so opening the viewer does not start
+// with a long wait. Failures are ignored: opening the viewer retries.
+export function preloadWatch() {
+  return requestModel().catch(() => {});
 }
 
 function createPivot(model) {
@@ -52,6 +66,7 @@ export async function openWatch(section, onFailure) {
   let orbit, environment, resize, observer, frame, demoFrame, isPlaying = false;
   const localMaterials = [];
   function dispose() {
+    progressListener = undefined;
     signalOwner.abort();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(demoFrame);
@@ -66,9 +81,16 @@ export async function openWatch(section, onFailure) {
     if (get('marker')) get('marker').hidden = true;
   }
 
+  const loadingLabel = section.querySelector('[data-watch-loading]');
+  const loadingBase = loadingLabel ? loadingLabel.textContent : '';
+  if (loadingLabel) {
+    progressListener = ratio => { loadingLabel.textContent = `${loadingBase} ${Math.round(ratio * 100)}%`; };
+  }
+
   try {
-    if (!modelRequest) modelRequest = loadWatch().catch(error => { modelRequest = undefined; throw error; });
-    const { gltf, materials } = await modelRequest;
+    const { gltf, materials } = await requestModel();
+    progressListener = undefined;
+    if (loadingLabel) loadingLabel.textContent = loadingBase;
     const scene = new THREE.Scene();
     const generator = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
@@ -95,9 +117,11 @@ export async function openWatch(section, onFailure) {
     });
     const glass = layers.getObjectByName('Glass_Face');
     const backing = layers.getObjectByName('Backplate_Khronos');
+    const customMeshes = new Set();
     for (const part of [glass, backing]) {
       part.traverse(mesh => {
         if (!mesh.isMesh) return;
+        customMeshes.add(mesh);
         const material = mesh.material.clone();
         material.side = THREE.DoubleSide;
         if (part === glass) {
@@ -119,8 +143,8 @@ export async function openWatch(section, onFailure) {
     orbit = new OrbitControls(camera, canvas);
     orbit.enableDamping = orbit.enableZoom = orbit.enablePan = false;
     orbit.rotateSpeed = .6;
-    orbit.minPolarAngle = .24;
-    orbit.maxPolarAngle = Math.PI - .24;
+    orbit.minPolarAngle = .65;
+    orbit.maxPolarAngle = Math.PI - .65;
     host.appendChild(canvas);
 
     const partPicker = get('part');
@@ -170,15 +194,55 @@ export async function openWatch(section, onFailure) {
       }
       redraw();
     }
-    function chooseFinish() {
+    function applyFinish(root, skip) {
       const choice = Number(finish.value);
-      whole.traverse(mesh => {
+      root.traverse(mesh => {
+        if (skip && skip.has(mesh)) return;
         const mappings = mesh.userData.gltfExtensions?.KHR_materials_variants?.mappings;
         if (!mappings) return;
         const match = mappings.find(map => map.variants.includes(choice));
         const original = gltf.scene.getObjectByName(mesh.name);
         mesh.material = match ? materials[match.material] : original.material;
       });
+    }
+    function chooseFinish() {
+      applyFinish(whole);
+      applyFinish(layers, new Set([...customMeshes, ...highlightMeshes]));
+      redraw();
+    }
+    const highlightRestore = [];
+    const highlightMeshes = new Set();
+    function clearHighlight() {
+      while (highlightRestore.length) highlightRestore.pop()();
+      highlightMeshes.clear();
+    }
+    function setHighlight(name) {
+      clearHighlight();
+      const node = name ? layers.getObjectByName(name) : null;
+      if (node) {
+        node.traverse(mesh => {
+          if (!mesh.isMesh) return;
+          highlightMeshes.add(mesh);
+          if (customMeshes.has(mesh)) {
+            const material = mesh.material;
+            const color = material.color.getHex();
+            const opacity = material.opacity;
+            material.color.set(0xd9a441);
+            material.opacity = Math.min(1, opacity + .3);
+            highlightRestore.push(() => { material.color.setHex(color); material.opacity = opacity; });
+          } else {
+            const original = mesh.material;
+            const material = original.clone();
+            if ('emissive' in material) {
+              material.emissive = new THREE.Color(0xc08a1d);
+              material.emissiveIntensity = .5;
+            }
+            mesh.material = material;
+            localMaterials.push(material);
+            highlightRestore.push(() => { mesh.material = original; });
+          }
+        });
+      }
       redraw();
     }
     function setCamera() {
@@ -227,8 +291,17 @@ export async function openWatch(section, onFailure) {
     listen(range, 'input', () => { setPlaying(false); drawParts(); });
     listen(finish, 'change', chooseFinish);
     listen(view, 'change', setCamera);
-    if (partPicker) { partPicker.value = ''; listen(partPicker, 'change', redraw); }
+    if (partPicker) { partPicker.value = ''; listen(partPicker, 'change', () => setHighlight(partPicker.value)); }
     modes.forEach(button => listen(button, 'click', () => chooseMode(button.dataset.watchMode)));
+    const resetButton = get('reset');
+    if (resetButton) {
+      listen(resetButton, 'click', () => {
+        setPlaying(false);
+        view.value = 'whole';
+        if (mode === 'layers') range.value = 100;
+        setCamera();
+      });
+    }
     listen(play, 'click', () => {
       if (isPlaying) { setPlaying(false); return; }
       const start = range.valueAsNumber;
