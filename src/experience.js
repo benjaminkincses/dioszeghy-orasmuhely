@@ -212,9 +212,16 @@ export async function openWatch(section, onFailure) {
     }
     const highlightRestore = [];
     const highlightMeshes = new Set();
+    let highlightOutline;
     function clearHighlight() {
       while (highlightRestore.length) highlightRestore.pop()();
       highlightMeshes.clear();
+      if (highlightOutline) {
+        highlightOutline.removeFromParent();
+        highlightOutline.geometry.dispose();
+        highlightOutline.material.dispose();
+        highlightOutline = undefined;
+      }
     }
     function setHighlight(name) {
       clearHighlight();
@@ -224,24 +231,49 @@ export async function openWatch(section, onFailure) {
           if (!mesh.isMesh) return;
           highlightMeshes.add(mesh);
           if (customMeshes.has(mesh)) {
+            // Custom materials (glass, case back) are tinted in place, and
+            // now also get the same emissive lift as every other part, so
+            // the finish variants can never leave a picked part unlit.
             const material = mesh.material;
             const color = material.color.getHex();
             const opacity = material.opacity;
+            const emissive = material.emissive.getHex();
+            const emissiveIntensity = material.emissiveIntensity;
             material.color.set(0xd9a441);
             material.opacity = Math.min(1, opacity + .3);
-            highlightRestore.push(() => { material.color.setHex(color); material.opacity = opacity; });
+            material.emissive.set(0xffa726);
+            material.emissiveIntensity = .9;
+            highlightRestore.push(() => {
+              material.color.setHex(color);
+              material.opacity = opacity;
+              material.emissive.setHex(emissive);
+              material.emissiveIntensity = emissiveIntensity;
+            });
           } else {
             const original = mesh.material;
             const material = original.clone();
             if ('emissive' in material) {
-              material.emissive = new THREE.Color(0xc08a1d);
-              material.emissiveIntensity = .5;
+              material.emissive = new THREE.Color(0xffa726);
+              material.emissiveIntensity = 1.5;
+            } else if ('color' in material) {
+              material.color = new THREE.Color(0xffa726);
             }
             mesh.material = material;
             localMaterials.push(material);
             highlightRestore.push(() => { mesh.material = original; });
           }
         });
+        // A gold outline box rides on the part itself, so the choice stays
+        // unmissable on the small hands and over the busy dial texture.
+        const box = new THREE.Box3().setFromObject(node);
+        if (!box.isEmpty()) {
+          const size = box.getSize(new THREE.Vector3());
+          const center = node.worldToLocal(box.getCenter(new THREE.Vector3()));
+          const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x * 1.06, size.y * 1.06, size.z * 1.06));
+          highlightOutline = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xffa726 }));
+          highlightOutline.position.copy(center);
+          node.add(highlightOutline);
+        }
       }
       redraw();
     }
@@ -298,7 +330,12 @@ export async function openWatch(section, onFailure) {
       listen(resetButton, 'click', () => {
         setPlaying(false);
         view.value = 'whole';
-        if (mode === 'layers') range.value = 100;
+        if (mode === 'layers') {
+          // Restore the exploded slider to its default as well as the
+          // camera, and redraw the parts at the restored value at once.
+          range.value = 100;
+          drawParts();
+        }
         setCamera();
       });
     }

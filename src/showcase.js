@@ -9,7 +9,7 @@ if (section) {
   const controls = section.querySelector('[data-watch-controls]');
   const loading = section.querySelector('[data-watch-loading]');
   const error = section.querySelector('[data-watch-error]');
-  const moduleUrl = new URL('assets/js/experience.js?v=7', document.baseURI);
+  const moduleUrl = new URL('assets/js/experience.js?v=8', document.baseURI);
   let viewer;
   let modulePromise;
   const loadModule = () => {
